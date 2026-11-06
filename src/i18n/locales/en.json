@@ -238,6 +238,7 @@
   },
   "footer": {
     "tagline": "Your idea • live on the web",
+    "navAria": "Footer navigation",
     "home": "Home",
     "services": "Services",
     "whatsappAria": "WhatsApp",

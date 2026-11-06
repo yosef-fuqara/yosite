@@ -1,11 +1,45 @@
 import { ArrowUp } from "lucide-react";
 import { useLenis } from "lenis/react";
+import { useCallback } from "react";
 import { useI18n } from "../i18n/I18nContext";
 import { INERTIAL_SCROLL_TO } from "../utils/inertialScroll";
+import { contactScreenScrollY, servicesIntroScrollY } from "../utils/pageGeometry";
 
 export default function Footer() {
   const { t } = useI18n();
   const lenis = useLenis();
+
+  /** Match FullscreenMenu anchor behavior (correct Y for services intro + contact). */
+  const handleFooterNav = useCallback(
+    (event, href) => {
+      event.preventDefault();
+      if (!href || href === "#" || href === "#hero" || href === "#top") {
+        if (lenis) lenis.scrollTo(0, INERTIAL_SCROLL_TO);
+        else window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      if (href === "#contact-form" || href === "#contact" || href === "#contact-screen") {
+        const top = contactScreenScrollY();
+        if (lenis) lenis.scrollTo(top, INERTIAL_SCROLL_TO);
+        else window.scrollTo({ top, behavior: "smooth" });
+        return;
+      }
+      const servicesIntro =
+        href === "#services-intro" || href === "#services" || href === "#services-heading";
+      if (servicesIntro) {
+        const top = servicesIntroScrollY();
+        if (lenis) lenis.scrollTo(top, INERTIAL_SCROLL_TO);
+        else window.scrollTo({ top, behavior: "smooth" });
+        return;
+      }
+      const target = document.getElementById(href.slice(1));
+      if (target) {
+        if (lenis) lenis.scrollTo(target, INERTIAL_SCROLL_TO);
+        else target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    },
+    [lenis],
+  );
 
   const handleScrollToTop = () => {
     if (lenis) {
@@ -28,10 +62,27 @@ export default function Footer() {
           </a>
         </div>
 
-        <div className="flex justify-center gap-8">
-          <a href="#" className="text-xs font-semibold uppercase tracking-wider text-neutral-400 hover:text-white transition-colors duration-300">{t("footer.home")}</a>
-          <a href="#services-intro" className="text-xs font-semibold uppercase tracking-wider text-neutral-400 hover:text-white transition-colors duration-300">{t("footer.services")}</a>
-        </div>
+        <nav
+          className="flex flex-wrap justify-center gap-x-8 gap-y-3 max-w-full"
+          aria-label={t("footer.navAria")}
+        >
+          {[
+            { href: "#", label: t("nav.home") },
+            { href: "#selected-work", label: t("nav.workShort") },
+            { href: "#about", label: t("nav.about") },
+            { href: "#services-intro", label: t("nav.services") },
+            { href: "#contact-screen", label: t("nav.contact") },
+          ].map((item) => (
+            <a
+              key={item.href + item.label}
+              href={item.href}
+              onClick={(e) => handleFooterNav(e, item.href)}
+              className="text-xs font-semibold uppercase tracking-wider text-neutral-400 hover:text-white transition-colors duration-300"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
 
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-4">
