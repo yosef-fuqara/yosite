@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useI18n } from "../i18n/I18nContext";
 import { LANG_CODES, LANGUAGES } from "../i18n/config";
+import LanguageFlag from "./LanguageFlag";
 
 export default function LanguageSwitcher({
   className = "",
@@ -14,14 +15,23 @@ export default function LanguageSwitcher({
   const rootRef = useRef(null);
   const menuRef = useRef(null);
   const [open, setOpen] = useState(false);
-  const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
+  const [menuPos, setMenuPos] = useState({ top: 0, left: 0, align: "end" });
 
   useLayoutEffect(() => {
     if (!open || !rootRef.current) return undefined;
 
+    // Open toward the side with room: under a right-hand switcher the menu hangs
+    // left from its right edge; under a left-hand one (phones) it hangs right.
     const place = () => {
       const r = rootRef.current.getBoundingClientRect();
-      setMenuPos({ top: r.bottom + 8, left: r.right });
+      const margin = 8;
+      const menuWidth = menuRef.current?.offsetWidth || 184;
+      const align = r.left + r.width / 2 < window.innerWidth / 2 ? "start" : "end";
+      const left =
+        align === "start"
+          ? Math.min(r.left, window.innerWidth - menuWidth - margin)
+          : Math.max(r.right, menuWidth + margin);
+      setMenuPos({ top: r.bottom + 8, left: Math.max(margin, left), align });
     };
 
     place();
@@ -55,9 +65,10 @@ export default function LanguageSwitcher({
       <ul
         ref={menuRef}
         id={menuId}
-        className="yo-lang__menu yo-chrome-invert"
+        className="yo-lang__menu"
         role="listbox"
         aria-label={t("nav.languagesAria")}
+        data-align={menuPos.align}
         style={{ top: menuPos.top, left: menuPos.left }}
       >
         {LANG_CODES.map((code) => {
@@ -75,7 +86,12 @@ export default function LanguageSwitcher({
                   setOpen(false);
                 }}
               >
-                {LANGUAGES[code].label}
+                <LanguageFlag code={code} />
+                <span className="yo-lang__name" lang={LANGUAGES[code].htmlLang}>
+                  {LANGUAGES[code].name}
+                </span>
+                <span className="yo-lang__code">{LANGUAGES[code].label}</span>
+                <span className="yo-lang__dot" aria-hidden="true" />
               </button>
             </li>
           );
@@ -94,6 +110,7 @@ export default function LanguageSwitcher({
           aria-label={t("nav.languagesAria")}
           onClick={() => setOpen((prev) => !prev)}
         >
+          <LanguageFlag code={lang} />
           <span>{LANGUAGES[lang].label}</span>
           <svg
             className="yo-lang__chevron"

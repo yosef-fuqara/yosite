@@ -1,11 +1,18 @@
 import { useEffect, useRef } from "react";
+import { useI18n } from "../../i18n/I18nContext";
 
-const LABEL = "DON’T LEAVE IT AN IDEA";
 const MOTION_QUERY =
   "(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)";
 const REST = "translateY(0px) rotate(0deg)";
 
+/** Arabic letters must stay joined, so Arabic drops whole words instead of letters. */
+function labelUnits(label, lang) {
+  return lang === "ar" ? label.split(/( )/) : [...label];
+}
+
 export default function HeaderContactCTA({ onClick }) {
+  const { t, lang, dir } = useI18n();
+  const LABEL = t("nav.headerCta");
   const buttonRef = useRef(null);
   const running = useRef(new Set());
   const previousSelection = useRef("");
@@ -85,10 +92,10 @@ export default function HeaderContactCTA({ onClick }) {
         if (event.currentTarget.matches(":focus-visible")) playDrop();
       }}
     >
-      <span className="yo-nav__contact-label" aria-hidden="true">
-        {[...LABEL].map((character, index) => (
+      <span className="yo-nav__contact-label" aria-hidden="true" dir={dir}>
+        {labelUnits(LABEL, lang).map((character, index) => (
           <span
-            key={index}
+            key={`${lang}-${index}`}
             className="yo-nav__contact-char"
             data-drop-letter={/\p{L}/u.test(character) ? "" : undefined}
           >

@@ -118,7 +118,7 @@ export default function Footer() {
             href="/privacy-policy"
             className="text-[10px] text-neutral-500 font-light uppercase tracking-wider hover:text-white transition-colors duration-300"
           >
-            Privacy Policy
+            {t("footer.privacy")}
           </a>
         </div>
         <p className="text-[10px] text-neutral-500 font-light uppercase tracking-wider">

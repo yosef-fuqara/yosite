@@ -1,7 +1,6 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth yo-intro-pending">
+<html lang="%HTML_LANG%" dir="%HTML_DIR%" class="scroll-smooth yo-intro-pending">
   <head>
-    <!-- SEO URLs: set SITE_HOST in src/seo/siteConfig.js (TODO deploy) — injected at build/dev -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script>
@@ -50,41 +49,15 @@
     </script>
     <link rel="icon" type="image/x-icon" href="/favicon.ico?v=3" sizes="48x48 32x32 16x16" />
     <link rel="preload" href="/models/yosite-intro.glb" as="fetch" crossorigin="anonymous" />
-    <link rel="canonical" href="%SITE_URL%" />
-
-    <title>YoSite</title>
-    <meta name="description" content="%META_DESCRIPTION%" />
-    <meta name="keywords" content="%META_KEYWORDS%" />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
-    <meta name="author" content="%SITE_NAME%" />
-
-    <link rel="alternate" hreflang="en" href="%SITE_URL%" />
-    <link rel="alternate" hreflang="he" href="%SITE_URL%" />
-    <link rel="alternate" hreflang="ar" href="%SITE_URL%" />
-    <link rel="alternate" hreflang="ru" href="%SITE_URL%" />
-    <link rel="alternate" hreflang="x-default" href="%SITE_URL%" />
-
-    <meta property="og:title" content="%PAGE_TITLE%" />
-    <meta property="og:description" content="%META_DESCRIPTION%" />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="%SITE_URL%" />
-    <meta property="og:image" content="%OG_IMAGE_URL%" />
-    <meta property="og:image:alt" content="%OG_IMAGE_ALT%" />
-    <meta property="og:site_name" content="%SITE_NAME%" />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:locale:alternate" content="he_IL" />
-    <meta property="og:locale:alternate" content="ar_SA" />
-    <meta property="og:locale:alternate" content="ru_RU" />
-
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="%PAGE_TITLE%" />
-    <meta name="twitter:description" content="%META_DESCRIPTION%" />
-    <meta name="twitter:image" content="%OG_IMAGE_URL%" />
-    <meta name="twitter:image:alt" content="%OG_IMAGE_ALT%" />
-
-    <script type="application/ld+json">
-%JSON_LD%
-    </script>
+    <!-- Title, meta, hreflang and JSON-LD per language: src/seo/vite-seo-plugin.js -->
+    %SEO_HEAD%
+    <noscript>
+      <style>
+        #yo-intro-boot { display: none !important; }
+        html.yo-intro-pending, html.yo-intro-pending body { overflow: auto !important; background: #f7f7f7 !important; }
+        .yo-static-seo { max-width: 46rem; margin: 0 auto; padding: 3rem 1.5rem; font: 16px/1.6 system-ui, sans-serif; }
+      </style>
+    </noscript>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -115,7 +88,7 @@
         document.getElementById("yo-intro-boot")?.remove();
       }
     </script>
-    <div id="root" class="overflow-x-clip"></div>
+    <div id="root" class="overflow-x-clip">%SEO_STATIC%</div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -30,11 +30,11 @@ export const SERVICE_CARDS = [
     mark: "bag",
   },
   {
-    key: "motion",
+    key: "marketing",
     num: "04",
     track: "right",
     layer: "front",
-    mark: "orbit",
+    mark: "megaphone",
   },
   {
     key: "landing",

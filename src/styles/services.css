@@ -529,28 +529,18 @@ html[dir="rtl"] .services-card {
   direction: rtl;
 }
 
-html[lang="he"] .services-headline,
-html[lang="he"] .services-headline-spill,
-html[lang="he"] .services-mosaic__ink,
+/* The centre headline stays English ("WHAT WE BUILD?") in every language,
+   so only the card titles switch to the Hebrew/Arabic faces. */
 html[lang="he"] .services-card__title {
   font-family: "Noto Sans Hebrew", var(--services-sans);
   text-transform: none;
   letter-spacing: -0.03em;
 }
 
-html[lang="ar"] .services-headline,
-html[lang="ar"] .services-headline-spill,
-html[lang="ar"] .services-mosaic__ink,
 html[lang="ar"] .services-card__title {
   font-family: "Noto Sans Arabic", var(--services-sans);
   text-transform: none;
   letter-spacing: -0.03em;
-}
-
-html[lang="ru"] .services-headline,
-html[lang="ru"] .services-headline-spill,
-html[lang="ru"] .services-mosaic__ink {
-  font-size: clamp(2.6rem, 9.5vw, 9rem);
 }
 
 @media (max-width: 1023px) {
@@ -667,23 +657,6 @@ html[lang="ru"] .services-mosaic__ink {
     margin-inline: auto;
     overflow: visible;
     transform: none;
-  }
-
-  html[lang="ru"] .services-headline,
-  html[lang="ru"] .services-headline-spill,
-  html[lang="ru"] .services-mosaic__ink {
-    font-size: clamp(3.2rem, 20vw, 5.6rem);
-    letter-spacing: -0.05em;
-  }
-
-  html[lang="he"] .services-headline,
-  html[lang="he"] .services-headline-spill,
-  html[lang="he"] .services-mosaic__ink,
-  html[lang="ar"] .services-headline,
-  html[lang="ar"] .services-headline-spill,
-  html[lang="ar"] .services-mosaic__ink {
-    font-size: clamp(3.9rem, 21vw, 6.5rem);
-    letter-spacing: -0.04em;
   }
 
   .services-col {
@@ -915,4 +888,17 @@ html[lang="ru"] .services-mosaic__ink {
     width: 100%;
     transform: none;
   }
+}
+
+/* "WHAT WE BUILD?" is English display type in every language. The global
+   html[lang="he|ar"] h2 rule would swap its face, so pin it on the visual. */
+.services-headline__visual {
+  font-family: var(--services-sans);
+}
+
+/* The magnolia and its caption are identical in every language. The image is
+   wider than a phone screen, and in RTL an overflowing block anchors to the right
+   edge, which pushed the branch off-screen. Lock it to the English layout. */
+.services-magnolia {
+  direction: ltr;
 }

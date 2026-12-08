@@ -1,11 +1,10 @@
 /**
- * YoSite SEO — single source of truth for URLs and meta copy.
+ * YoSite SEO — single source of truth for URLs and business facts.
+ * Per-language titles/descriptions live in ./seoLocales.js.
  *
- * TODO(deploy): Set SITE_HOST to your live hostname (no https://, no trailing slash).
- *   Example: "yosite.com" or "www.yosite.com"
- *
- * After changing SITE_HOST, run `npm run build` (or `npm run seo:sync`) so
- * sitemap.xml and robots.txt stay in sync. index.html is injected at build/dev via vite-seo-plugin.
+ * After changing anything here, run `npm run build` (or `npm run seo:sync`) so
+ * sitemap.xml, robots.txt and llms.txt stay in sync. Every page head is generated
+ * at build/dev time by vite-seo-plugin.js.
  */
 export const SITE_HOST = "www.yositeweb.com";
 
@@ -14,41 +13,27 @@ export const SITE_URL = `https://${SITE_HOST}/`;
 
 export const SITE_NAME = "YoSite";
 
-export const PAGE_TITLE =
-  "YoSite | בניית אתרים לעסקים | بناء مواقع للشركات";
-
-export const META_DESCRIPTION =
-  "YoSite builds modern websites, landing pages, and digital experiences for businesses. בניית אתרים מודרניים לעסקים, דפי נחיתה ואתרי תדמית. بناء مواقع حديثة للشركات وصفحات هبوط وتجارب رقمية.";
-
-export const META_KEYWORDS =
-  "בניית אתרים, בניית אתר לעסק, עיצוב אתרים, דפי נחיתה, אתר תדמית, מפתח אתרים, אתרים לעסקים, קידום אתרים, SEO, בניית אתר בעברית, בניית אתר בערבית, بناء مواقع, تصميم مواقع, موقع تجاري, مواقع للشركات, صفحة هبوط, مطور مواقع, برمجة مواقع, تحسين محركات البحث, SEO, موقع بالعربية, موقع عبري, website development, web design, business websites, landing pages, portfolio website, frontend developer, React developer, SEO, modern websites, responsive websites";
+/** Public business phone (also the WhatsApp contact number). */
+export const PHONE_E164 = "+972505114896";
+export const PHONE_DISPLAY = "+972 50-511-4896";
+export const WHATSAPP_URL = "https://wa.me/972505114896";
 
 /**
- * Open Graph / Twitter share image path (served from /public).
- * TODO(deploy): Replace public/og-image.png with your branded 1200×630 asset before launch.
- * A temporary placeholder is committed; see public/OG-IMAGE.md.
+ * TODO(owner): add your public profile URLs (Instagram, Facebook, Google Business
+ * Profile, LinkedIn...). Search engines and AI assistants use these `sameAs` links
+ * to confirm that the profiles and this website are the same business.
  */
+export const SOCIAL_PROFILES = [];
+
+/**
+ * TODO(owner): your name as you want people to find you (e.g. "First Last").
+ * Leave empty to keep the founder out of the structured data.
+ */
+export const FOUNDER_NAME = "";
+
+/** Open Graph / Twitter share image (1200×630, served from /public). */
 export const OG_IMAGE_PATH = "/og-image.png";
 
 export const OG_IMAGE_URL = `${SITE_URL.replace(/\/$/, "")}${OG_IMAGE_PATH}`;
 
-export const OG_IMAGE_ALT =
-  "YoSite — website development for businesses in Hebrew, Arabic, and English";
-
-export const STRUCTURED_DATA = {
-  "@context": "https://schema.org",
-  "@type": "ProfessionalService",
-  name: SITE_NAME,
-  url: SITE_URL,
-  description: META_DESCRIPTION,
-  image: OG_IMAGE_URL,
-  areaServed: ["IL", "PS", "World"],
-  knowsLanguage: ["Hebrew", "Arabic", "English"],
-  serviceType: [
-    "Website development",
-    "Web design",
-    "Landing pages",
-    "Business websites",
-    "SEO-friendly websites",
-  ],
-};
+export const PRIVACY_URL = `${SITE_URL}privacy-policy`;

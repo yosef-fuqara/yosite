@@ -2,18 +2,11 @@ import { useLayoutEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useReducedMotion } from "framer-motion";
+import { useI18n } from "../i18n/I18nContext";
 import "../styles/contact-cta.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const PHRASES = [
-  "TELL ME ABOUT IT.",
-  "LET'S TALK.",
-  "COFFEE'S ON ME.",
-  "LET'S MAKE SOMETHING.",
-  "SAY HELLO.",
-  "DON'T BE SHY.",
-];
 const WA_NUMBER = "972505114896";
 
 function shuffled(items) {
@@ -25,7 +18,14 @@ function shuffled(items) {
   return result;
 }
 
+/** Arabic letters must stay joined, so Arabic animates whole words instead of letters. */
+function phraseUnits(word, lang) {
+  return lang === "ar" ? [word] : [...word];
+}
+
 export default function ContactCTA() {
+  const { t, tm, lang, dir } = useI18n();
+  const phrases = tm("contact.phrases");
   const sectionRef = useRef(null);
   const introRef = useRef(null);
   const introTextRef = useRef(null);
@@ -134,7 +134,7 @@ export default function ContactCTA() {
       gsap.set(headline.querySelectorAll(".cta-contact__letter"), { clearProps: "transform,opacity,willChange" });
       ctx.revert();
     };
-  }, [reduced]);
+  }, [reduced, lang]);
 
   const send = (event) => {
     event.preventDefault();
@@ -143,7 +143,7 @@ export default function ContactCTA() {
     const values = new FormData(form);
     const name = String(values.get("name")).trim();
     const projectDetails = String(values.get("projectDetails")).trim();
-    const message = `Hi, my name is ${name}.\n\nHere’s what my project is about:\n${projectDetails}`;
+    const message = t("contact.whatsapp", { name, details: projectDetails });
     window.open(
       `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`,
       "_blank",
@@ -152,65 +152,65 @@ export default function ContactCTA() {
   };
 
   return (
-    <section ref={sectionRef} className="cta-contact" id="cta" dir="ltr" aria-label="Contact">
+    <section ref={sectionRef} className="cta-contact" id="cta" dir="ltr" aria-label={t("nav.contact")}>
       <div ref={introRef} className="cta-contact__intro">
         <div className="cta-contact__intro-stage">
-          <div ref={introTextRef} className="cta-contact__intro-eyebrow">
-            <p className="cta-contact__eyebrow">So ...</p>
-            <p className="cta-contact__eyebrow">HAVE SOMETHING IN MIND?</p>
+          <div ref={introTextRef} className="cta-contact__intro-eyebrow" dir={dir}>
+            <p className="cta-contact__eyebrow">{t("contact.eyebrowLead")}</p>
+            <p className="cta-contact__eyebrow">{t("contact.eyebrow")}</p>
           </div>
         </div>
       </div>
       <div ref={contactRef} id="contact-screen" className="cta-contact__main">
         <div ref={contentRef} className="cta-contact__content">
-          <h2 ref={headlineRef} className="cta-contact__headline" aria-label="Let's talk about your project.">
-            {PHRASES.map((phrase, index) => (
-              <span key={phrase} className="cta-contact__phrase" aria-hidden="true"
+          <h2 ref={headlineRef} className="cta-contact__headline" aria-label={t("contact.headlineAria")}>
+            {phrases.map((phrase, index) => (
+              <span key={`${lang}-${phrase}`} className="cta-contact__phrase" aria-hidden="true" dir={dir}
                 style={{ "--phrase-size": `${Math.min(12, 148 / phrase.length)}vw`, visibility: index ? "hidden" : "visible" }}>
                 {phrase.split(" ").map((word, wordIndex) => (
                   <span className="cta-contact__word" key={`${index}-${wordIndex}`}>
-                    {[...word].map((letter, letterIndex) => <span className="cta-contact__letter" key={letterIndex}>{letter}</span>)}
+                    {phraseUnits(word, lang).map((letter, letterIndex) => <span className="cta-contact__letter" key={letterIndex}>{letter}</span>)}
                     {wordIndex < phrase.split(" ").length - 1 && <span className="cta-contact__space"> </span>}
                   </span>
                 ))}
               </span>
             ))}
           </h2>
-          <form id="contact-form" className="cta-contact__form" onSubmit={send} noValidate>
+          <form id="contact-form" className="cta-contact__form" onSubmit={send} noValidate dir={dir}>
             <label className="cta-contact__field" htmlFor="contact-name">
-              <span>NAME</span>
+              <span>{t("contact.nameLabel")}</span>
               <input
                 id="contact-name"
                 name="name"
                 type="text"
                 autoComplete="name"
-                placeholder="Your name"
+                placeholder={t("contact.namePlaceholder")}
                 maxLength={120}
                 required
               />
             </label>
             <label className="cta-contact__field" htmlFor="contact-project-details">
-              <span>PROJECT DETAILS</span>
+              <span>{t("contact.detailsLabel")}</span>
               <textarea
                 id="contact-project-details"
                 name="projectDetails"
                 rows={2}
                 maxLength={5000}
-                placeholder="Tell me about your project"
+                placeholder={t("contact.detailsPlaceholder")}
                 required
               />
             </label>
             <p id="contact-privacy-notice" className="cta-contact__notice">
-              These details are voluntary. YoSite uses them only to reply to you. The button opens WhatsApp with them filled in, and WhatsApp may receive them before you send.{" "}
-              <a href="/privacy-policy#whatsapp-contact">Privacy Policy</a>
+              {t("contact.notice")}{" "}
+              <a href="/privacy-policy#whatsapp-contact">{t("contact.privacy")}</a>
             </p>
             <button type="submit" className="cta-contact__send" aria-describedby="contact-privacy-notice">
-              LET&apos;S MAKE IT REAL{" "}
+              {t("contact.send")}{" "}
               <span className="cta-contact__send-arrow" aria-hidden="true">
                 ↗
               </span>
             </button>
-            <p className="cta-contact__delivery">One click away from bringing your idea to life.</p>
+            <p className="cta-contact__delivery">{t("contact.delivery")}</p>
           </form>
         </div>
       </div>

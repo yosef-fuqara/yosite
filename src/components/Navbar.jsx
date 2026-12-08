@@ -9,6 +9,7 @@ import PageIntro from "./PageIntro";
 import LogoMark from "./LogoMark";
 import FullscreenMenu from "./nav/FullscreenMenu";
 import HeaderContactCTA from "./nav/HeaderContactCTA";
+import LanguageSwitcher from "./LanguageSwitcher";
 import "../styles/logo-mark.css";
 
 /** Prevent duplicate entrance playback (React Strict Mode). */
@@ -133,13 +134,16 @@ export default function Navbar() {
           aria-label="Primary"
           dir="ltr"
         >
-          <div className="yo-nav__start justify-self-start">
+          <div className="yo-nav__start flex items-center gap-5 justify-self-start">
             <FullscreenMenu />
+            {/* Phones: beside the menu icon, so it never meets the centred logo. */}
+            <LanguageSwitcher variant="nav" className="sm:hidden" />
           </div>
 
           <span className="yo-nav__logo-slot" aria-hidden="true" />
 
-          <div className="yo-nav__end justify-self-end">
+          <div className="yo-nav__end flex items-center gap-4 justify-self-end sm:gap-6">
+            <LanguageSwitcher variant="nav" className="hidden sm:block" />
             <HeaderContactCTA onClick={scrollToContact} />
           </div>
 

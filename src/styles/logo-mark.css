@@ -133,7 +133,7 @@
 .yo-lang__btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.45rem;
   margin: 0;
   padding: 0.35rem 0.15rem;
   border: 0;
@@ -162,47 +162,147 @@
 .yo-lang__chevron {
   display: block;
   opacity: 0.72;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.yo-lang__btn[aria-expanded="true"] .yo-lang__chevron {
+  transform: rotate(180deg);
+}
+
+/* Round flag (LanguageFlag.jsx) */
+.yo-flag {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
+}
+
+.yo-flag svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Language menu: a light card in the header's own colours */
 .yo-lang__menu {
   position: fixed;
   z-index: 10060;
   display: flex;
   flex-direction: column;
-  min-width: 4.5rem;
+  gap: 0.125rem;
+  min-width: 11.5rem;
   margin: 0;
-  padding: 0.35rem;
+  padding: 0.375rem;
   list-style: none;
-  background: #000000;
-  color: #ffffff;
+  background: rgba(247, 247, 247, 0.94);
+  color: #0a0a0a;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 0.875rem;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 18px 40px -16px rgba(0, 0, 0, 0.22);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
   isolation: isolate;
   mix-blend-mode: normal;
   transform: translateX(-100%);
+  transform-origin: 100% 0;
+  animation: yo-lang-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.yo-lang__menu[data-align="start"] {
+  transform: none;
+  transform-origin: 0 0;
+  animation-name: yo-lang-in-start;
+}
+
+@keyframes yo-lang-in-start {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes yo-lang-in {
+  from {
+    opacity: 0;
+    transform: translateX(-100%) translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-100%) translateY(0) scale(1);
+  }
 }
 
 .yo-lang__option {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
   width: 100%;
   margin: 0;
-  padding: 0.5rem 0.7rem;
+  padding: 0.6rem 0.7rem;
   border: 0;
+  border-radius: 0.55rem;
   background: transparent;
   color: inherit;
   font-family: inherit;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
   line-height: 1;
   text-align: start;
-  text-transform: uppercase;
   cursor: pointer;
   appearance: none;
+  transition: background-color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.yo-lang__option[data-active="true"],
+.yo-lang__option .yo-flag {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.yo-lang__name {
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+
+.yo-lang__code {
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  opacity: 0.42;
+}
+
+.yo-lang__dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #ff334e;
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 0.2s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .yo-lang__option:hover {
-  background: #F7F7F7;
-  color: #000000;
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.yo-lang__option[data-active="true"] {
+  font-weight: 600;
+}
+
+.yo-lang__option[data-active="true"] .yo-lang__dot {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .yo-lang__option:focus {
@@ -210,8 +310,26 @@
 }
 
 .yo-lang__option:focus-visible {
-  outline: 1px solid #ffffff;
-  outline-offset: 2px;
+  outline: 1px solid currentColor;
+  outline-offset: -1px;
+}
+
+@media (max-width: 420px) {
+  /* Narrow headers: the trigger keeps its code only, the menu shows the flags. */
+  .yo-lang__btn .yo-flag {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yo-lang__menu {
+    animation: none;
+  }
+
+  .yo-lang__chevron,
+  .yo-lang__dot {
+    transition: none;
+  }
 }
 
 /* Nav intro mark — shown after the 3D handoff replaces the text logo */

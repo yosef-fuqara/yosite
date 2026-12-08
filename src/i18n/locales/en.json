@@ -20,7 +20,8 @@
     "soundOn": "Sound on",
     "soundOff": "Sound off",
     "soundOnAria": "Mute menu sounds",
-    "soundOffAria": "Unmute menu sounds"
+    "soundOffAria": "Unmute menu sounds",
+    "headerCta": "DON’T LEAVE IT AN IDEA"
   },
   "hero": {
     "headlineLine1": "WEBSITES",
@@ -48,7 +49,12 @@
   "intro": {
     "main": "BUILD",
     "final": "BUILT",
-    "supporting": ["DESIGN", "MOTION", "CODE", "EXPERIENCE"],
+    "supporting": [
+      "DESIGN",
+      "MOTION",
+      "CODE",
+      "EXPERIENCE"
+    ],
     "srLabel": "Building a digital experience. Design, motion, code, experience. Built."
   },
   "about": {
@@ -57,7 +63,7 @@
     "line1": "WE TURN",
     "line2": "IDEAS INTO",
     "line3": "EXPERIENCES",
-    "body": "We design and develop digital experiences where clarity, character and motion work as one. Every detail is shaped to make an idea feel distinctive, intuitive and built to last.",
+    "body": "We design and develop digital experiences where clarity, character and motion work as one. Every detail is shaped to make an idea feel distinctive, intuitive and built to last. Beyond the build, we also plan and run Instagram and Facebook ad campaigns that bring the right people to your site.",
     "cta": "Our approach",
     "images": {
       "vision": "Creative professional illuminated by colorful interface light",
@@ -94,9 +100,6 @@
     "revealLine2": "Design",
     "revealLine3": "Development",
     "title": "WHAT WE BUILD?",
-    "titleWords": ["WHAT", "WE", "BUILD"],
-    "titleLeadAlt": "HOW",
-    "titleMark": "?",
     "learnMore": "Learn more",
     "processLines": [
       "FROM IDEA TO DIRECTION",
@@ -127,6 +130,7 @@
     "tickerItems": [
       "Online Stores",
       "Business Websites",
+      "Instagram & Facebook Campaigns",
       "Portfolio Websites",
       "Booking Systems",
       "Barber Appointment Websites",
@@ -156,9 +160,9 @@
         "title": "E-commerce",
         "desc": "Conversion-focused stores designed to make browsing and buying effortless."
       },
-      "motion": {
-        "title": "Motion & Interaction",
-        "desc": "Purposeful movement that makes every interaction feel natural and memorable."
+      "marketing": {
+        "title": "Social Campaigns",
+        "desc": "Instagram and Facebook ad campaigns that put your brand in front of the right audience."
       },
       "landing": {
         "title": "Landing Pages",
@@ -244,6 +248,29 @@
     "whatsappAria": "WhatsApp",
     "backToTopAria": "Back to top",
     "copyright": "© {year} YoSite. All rights reserved.",
-    "studio": "Premium web development studio"
+    "studio": "Premium web development studio",
+    "privacy": "Privacy Policy"
+  },
+  "contact": {
+    "eyebrowLead": "So ...",
+    "eyebrow": "HAVE SOMETHING IN MIND?",
+    "headlineAria": "Let's talk about your project.",
+    "phrases": [
+      "TELL ME ABOUT IT.",
+      "LET'S TALK.",
+      "COFFEE'S ON ME.",
+      "LET'S MAKE SOMETHING.",
+      "SAY HELLO.",
+      "DON'T BE SHY."
+    ],
+    "nameLabel": "NAME",
+    "namePlaceholder": "Your name",
+    "detailsLabel": "PROJECT DETAILS",
+    "detailsPlaceholder": "Tell me about your project",
+    "notice": "These details are voluntary. YoSite uses them only to reply to you. The button opens WhatsApp with them filled in, and WhatsApp may receive them before you send.",
+    "privacy": "Privacy Policy",
+    "send": "LET'S MAKE IT REAL",
+    "delivery": "One click away from bringing your idea to life.",
+    "whatsapp": "Hi, my name is {name}.\n\nHere’s what my project is about:\n{details}"
   }
 }

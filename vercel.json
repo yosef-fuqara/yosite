@@ -2,6 +2,9 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
+    { "source": "/:lang(he|ar|ru)", "destination": "/:lang/index.html" },
+    { "source": "/:lang(he|ar|ru)/:path*", "destination": "/:lang/index.html" },
+    { "source": "/privacy-policy", "destination": "/privacy-policy/index.html" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }

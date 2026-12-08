@@ -195,3 +195,17 @@
 @media (prefers-reduced-motion: reduce) {
   .cta-contact__send > span { transition: none; }
 }
+
+/* Hebrew and Arabic read poorly with wide Latin-style tracking (Arabic letters must
+   stay joined). Same layout and motion, tighter spacing; the eyebrow still animates
+   its --intro-tracking value. */
+html:is([lang="he"], [lang="ar"]) .cta-contact__eyebrow {
+  letter-spacing: calc(var(--intro-tracking, .34) * .18em);
+}
+html:is([lang="he"], [lang="ar"]) .cta-contact__field > span,
+html:is([lang="he"], [lang="ar"]) .cta-contact__send {
+  letter-spacing: .04em;
+}
+html[lang="ar"] .cta-contact__headline {
+  letter-spacing: 0;
+}

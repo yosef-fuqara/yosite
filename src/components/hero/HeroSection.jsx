@@ -34,7 +34,7 @@ function splitLetters(word, kind) {
 }
 
 export default function HeroSection() {
-  const { t, dir } = useI18n();
+  const { t } = useI18n();
   const rootRef = useRef(null);
   const reducedMotion = useReducedMotion();
   const entrancePlayed = useRef(false);
@@ -117,7 +117,8 @@ export default function HeroSection() {
           contentKey={headlineKey}
           className="yo-hero__title"
           aria-label={aria}
-          dir={dir}
+          /* The display headline is English type in every language: keep it LTR. */
+          dir="ltr"
         >
           {lines.map((line, index) => {
             const exitDelay = (index / 3 * 0.14).toFixed(2);

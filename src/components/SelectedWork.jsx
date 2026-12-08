@@ -52,10 +52,11 @@ function mulberry32(seed) {
   };
 }
 
-function buildHeadingPlan(lines) {
+function buildHeadingPlan(lines, wholeWords = false) {
   const rand = mulberry32(0xb7e20c19);
   const letters = lines.map((text, lineIndex) =>
-    Array.from(text).map((ch, charIndex) => ({
+    /* Arabic letters must stay joined, so Arabic animates whole words. */
+    (wholeWords ? text.split(/(\s+)/).filter(Boolean) : Array.from(text)).map((ch, charIndex) => ({
       ch,
       charIndex,
       lineIndex,
@@ -171,8 +172,11 @@ function ProjectPanel({ project, title, description, index, dir }) {
 
       <div className="selected-work__meta">
         <span className="selected-work__index" aria-hidden="true">
-          {padIndex(index)}
-          <span className="selected-work__index-total"> / {TOTAL_PADDED}</span>
+          {/* Inner LTR run keeps "02 / 03" in order; the line still aligns with the page. */}
+          <span dir="ltr">
+            {padIndex(index)}
+            <span className="selected-work__index-total"> / {TOTAL_PADDED}</span>
+          </span>
         </span>
         <h3 className="selected-work__title">{title}</h3>
         <p className="selected-work__desc">{description}</p>
@@ -189,6 +193,7 @@ export default function SelectedWork() {
   const headingRef = useRef(null);
   const liveRef = useRef(null);
   const pinnedRef = useRef(true);
+  const rtlRef = useRef(false);
   const activeRef = useRef(0);
   const scrollRafRef = useRef(0);
   const metricsRef = useRef({
@@ -204,7 +209,7 @@ export default function SelectedWork() {
   });
   const pageWidthRef = useRef(typeof window === "undefined" ? 0 : window.innerWidth);
   const reducedMotion = useReducedMotion();
-  const { t, dir } = useI18n();
+  const { t, dir, lang } = useI18n();
   const [headingSettled, setHeadingSettled] = useState(false);
   const [mobileLayout, setMobileLayout] = useState(() =>
     typeof window !== "undefined" ? isMobileViewport() : false,
@@ -248,6 +253,9 @@ export default function SelectedWork() {
 
     const { top, height, vh, panelW, stageW, isMobile, peelDistance, scrollY } =
       metricsRef.current;
+    // RTL mirrors the reel: heading on the right, projects arrive from the left,
+    // and the sheet peels away to the right.
+    const sign = rtlRef.current ? 1 : -1;
     const range = height - vh;
     const raw = range <= 1 ? 0 : clamp01((scrollY - top) / range);
     const progress = clamp01((raw - START_HOLD) / (1 - START_HOLD - END_HOLD));
@@ -263,7 +271,7 @@ export default function SelectedWork() {
     stage.classList.toggle("is-peeling", peel > 0.002 && peel < 0.995);
     syncActiveIndex(steps <= 0 ? 1 : camera / steps);
 
-    const x = isMobile ? -snapTransformPx(camera * panelW) : -camera * panelW;
+    const x = isMobile ? sign * snapTransformPx(camera * panelW) : sign * camera * panelW;
     const next = isMobile
       ? `translate3d(${x}px, 0, 0)`
       : `translate3d(${x.toFixed(2)}px, 0, 0)`;
@@ -273,10 +281,10 @@ export default function SelectedWork() {
     }
 
     const peelX = isMobile
-      ? -snapTransformPx(peel * (stageW + 160))
-      : -peel * (stageW + 160);
+      ? sign * snapTransformPx(peel * (stageW + 160))
+      : sign * peel * (stageW + 160);
     const blanketNext =
-      peelX > -0.5
+      Math.abs(peelX) < 0.5
         ? "translate3d(0, 0, 0)"
         : isMobile
           ? `translate3d(${peelX}px, 0, 0)`
@@ -334,6 +342,7 @@ export default function SelectedWork() {
 
   useLayoutEffect(() => {
     pinnedRef.current = pinned;
+    rtlRef.current = dir === "rtl";
     measureSection();
     applyTrack();
   }, [pinned, dir]);
@@ -509,7 +518,10 @@ export default function SelectedWork() {
   const heading = `${t("work.headingLine1")} ${t("work.headingLine2")}`;
   const line1 = t("work.headingLine1");
   const line2 = t("work.headingLine2");
-  const headingPlan = useMemo(() => buildHeadingPlan([line1, line2]), [line1, line2]);
+  const headingPlan = useMemo(
+    () => buildHeadingPlan([line1, line2], lang === "ar"),
+    [line1, line2, lang],
+  );
 
   useEffect(() => {
     if (!headingInView || reducedMotion) return undefined;
@@ -529,7 +541,7 @@ export default function SelectedWork() {
       id="selected-work"
       className={`selected-work${pinned ? "" : " is-stacked"}${
         curtain ? " is-curtain" : ""
-      }${headingIsSettled ? " is-settled" : ""}`}
+      }${headingIsSettled ? " is-settled" : ""}${dir === "rtl" ? " is-rtl" : ""}`}
       aria-labelledby="selected-work-heading"
     >
       <div ref={stageRef} className="selected-work__stage">

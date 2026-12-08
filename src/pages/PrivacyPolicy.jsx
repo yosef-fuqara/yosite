@@ -120,7 +120,7 @@ export default function PrivacyPolicy() {
         </p>
         <ul>
           <li>
-            <code>yosite-lang</code>, a language code. The site reads it when the main page loads. The current pages do not show a language control, so a visit does not save a new value.
+            <code>yosite-lang</code>, a language code. The site saves it when you choose a language in the header and reads it when the main page loads, so the site opens in the language you chose last.
           </li>
           <li>
             <code>yosite-menu-sound</code>, an on or off value for menu sounds. The site reads it if a value is already stored. The current pages do not show a control that changes it.

@@ -10,7 +10,8 @@ import en from "./locales/en.json";
 import he from "./locales/he.json";
 import ar from "./locales/ar.json";
 import ru from "./locales/ru.json";
-import { DEFAULT_LANG, LANGUAGES, STORAGE_KEY } from "./config";
+import { DEFAULT_LANG, LANGUAGES, STORAGE_KEY, langFromPath } from "./config";
+import { SEO_LOCALES } from "../seo/seoLocales";
 
 const messages = { en, he, ar, ru };
 
@@ -20,11 +21,35 @@ function getNested(obj, path) {
   return path.split(".").reduce((acc, key) => acc?.[key], obj);
 }
 
+function readStoredLang() {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    return stored && LANGUAGES[stored] ? stored : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The URL wins (/he/, /ar/, /ru/) so every language has its own indexable page. */
 function detectInitialLang() {
   if (typeof window === "undefined") return DEFAULT_LANG;
-  const stored = localStorage.getItem(STORAGE_KEY);
-  if (stored && LANGUAGES[stored]) return stored;
-  return DEFAULT_LANG;
+  return langFromPath(window.location.pathname) ?? readStoredLang() ?? DEFAULT_LANG;
+}
+
+/** Keep the address bar on the chosen language's URL without reloading the page. */
+function syncUrl(code) {
+  const target = LANGUAGES[code].path;
+  if (window.location.pathname === target) return;
+  window.history.replaceState(
+    window.history.state,
+    "",
+    `${target}${window.location.search}${window.location.hash}`,
+  );
+}
+
+function setMeta(selector, value) {
+  const node = document.head.querySelector(selector);
+  if (node && value) node.setAttribute("content", value);
 }
 
 export function I18nProvider({ children }) {
@@ -33,7 +58,11 @@ export function I18nProvider({ children }) {
   const setLang = useCallback((code) => {
     if (!LANGUAGES[code]) return;
     setLangState(code);
-    localStorage.setItem(STORAGE_KEY, code);
+    try {
+      localStorage.setItem(STORAGE_KEY, code);
+    } catch {
+      /* storage unavailable: the URL still carries the language */
+    }
   }, []);
 
   const { dir, htmlLang } = LANGUAGES[lang];
@@ -42,6 +71,16 @@ export function I18nProvider({ children }) {
     document.documentElement.lang = htmlLang;
     document.documentElement.dir = dir;
   }, [htmlLang, dir]);
+
+  useEffect(() => {
+    syncUrl(lang);
+    const seo = SEO_LOCALES[lang];
+    if (!seo) return;
+    document.title = seo.title;
+    setMeta('meta[name="description"]', seo.description);
+    setMeta('meta[property="og:title"]', seo.title);
+    setMeta('meta[property="og:description"]', seo.description);
+  }, [lang]);
 
   const tm = useCallback(
     (key) => {

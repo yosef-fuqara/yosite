@@ -20,7 +20,8 @@
     "workShort": "أعمال",
     "about": "من نحن",
     "process": "العملية",
-    "contact": "تواصل"
+    "contact": "تواصل",
+    "headerCta": "لا تتركها مجرد فكرة"
   },
   "intro": {
     "main": "BUILD",
@@ -62,7 +63,7 @@
     "line1": "WE TURN",
     "line2": "IDEAS INTO",
     "line3": "EXPERIENCES",
-    "body": "نصمّم ونطوّر تجارب رقمية يعمل فيها الوضوح والشخصية والحركة كوحدة واحدة. كل تفصيل يُصاغ ليجعل الفكرة مميزة، بديهية ومبنية لتدوم.",
+    "body": "نصمّم ونطوّر تجارب رقمية يعمل فيها الوضوح والشخصية والحركة كوحدة واحدة. كل تفصيل يُصاغ ليجعل الفكرة مميزة، بديهية ومبنية لتدوم. وإلى جانب البناء، نخطّط وندير أيضاً حملات إعلانية على إنستغرام وفيسبوك تجلب الجمهور المناسب إلى موقعك.",
     "cta": "منهجنا",
     "images": {
       "vision": "محترفة إبداعية مضاءة بضوء واجهة رقمية ملون",
@@ -81,15 +82,15 @@
     "projects": {
       "one": {
         "title": "Aurelia House",
-        "description": "A quiet architectural experience shaped by light, material, and landscape."
+        "description": "تجربة معمارية هادئة يصوغها الضوء والمادة والمشهد الطبيعي."
       },
       "two": {
         "title": "Veloura",
-        "description": "An editorial digital experience for a refined fashion and fragrance brand."
+        "description": "تجربة رقمية تحريرية لعلامة أزياء وعطور راقية."
       },
       "three": {
         "title": "Nocturne Studio",
-        "description": "An immersive music platform built around sound, movement, and culture."
+        "description": "منصة موسيقية غامرة مبنية حول الصوت والحركة والثقافة."
       }
     }
   },
@@ -99,12 +100,6 @@
     "revealLine2": "Design",
     "revealLine3": "Development",
     "title": "ماذا نبني؟",
-    "titleWords": [
-      "ماذا",
-      "نبني"
-    ],
-    "titleLeadAlt": "كيف",
-    "titleMark": "؟",
     "learnMore": "اعرف المزيد",
     "processLines": [
       "من الفكرة إلى الاتجاه",
@@ -135,6 +130,7 @@
     "tickerItems": [
       "متاجر إلكترونية",
       "مواقع أعمال",
+      "حملات إنستغرام وفيسبوك",
       "مواقع معرض أعمال",
       "أنظمة حجز",
       "مواقع مواعيد حلاقة",
@@ -164,9 +160,9 @@
         "title": "تجارة إلكترونية",
         "desc": "متاجر تركز على التحويل لجعل التصفح والشراء سهلاً."
       },
-      "motion": {
-        "title": "حركة وتفاعل",
-        "desc": "حركة مقصودة تجعل كل تفاعل طبيعياً ولا يُنسى."
+      "marketing": {
+        "title": "حملات السوشيال ميديا",
+        "desc": "حملات إعلانية على إنستغرام وفيسبوك تضع علامتك التجارية أمام الجمهور المناسب."
       },
       "landing": {
         "title": "صفحات هبوط",
@@ -252,6 +248,29 @@
     "backToTopAria": "العودة للأعلى",
     "copyright": "© {year} YoSite. جميع الحقوق محفوظة.",
     "studio": "استوديو تطوير ويب متميز",
-    "services": "الخدمات"
+    "services": "الخدمات",
+    "privacy": "سياسة الخصوصية"
+  },
+  "contact": {
+    "eyebrowLead": "إذن ...",
+    "eyebrow": "هل لديك فكرة في بالك؟",
+    "headlineAria": "لنتحدث عن مشروعك.",
+    "phrases": [
+      "أخبرني عنها.",
+      "لنتحدث.",
+      "القهوة عليّ.",
+      "لنصنع شيئاً.",
+      "قل مرحباً.",
+      "لا تتردد."
+    ],
+    "nameLabel": "الاسم",
+    "namePlaceholder": "اسمك",
+    "detailsLabel": "تفاصيل المشروع",
+    "detailsPlaceholder": "أخبرني عن مشروعك",
+    "notice": "تقديم هذه التفاصيل اختياري. تستخدمها YoSite فقط للرد عليك. يفتح الزر واتساب مع تعبئة التفاصيل، وقد يستلمها WhatsApp قبل أن ترسل.",
+    "privacy": "سياسة الخصوصية",
+    "send": "لنحوّلها إلى حقيقة",
+    "delivery": "نقرة واحدة تفصلك عن تحويل فكرتك إلى واقع.",
+    "whatsapp": "مرحباً، اسمي {name}.\n\nهذا ما يدور حوله مشروعي:\n{details}"
   }
 }

@@ -24,6 +24,7 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 
 
 const DESKTOP_QUERY = "(min-width: 768px)";
+const HEADLINE_WORDS = ["WHAT", "WE", "BUILD"];
 const MOBILE_QUERY = "(max-width: 767px)";
 
 const MARKS = {
@@ -71,6 +72,18 @@ const MARKS = {
       <circle cx="12" cy="12" r="2.15" stroke="currentColor" strokeWidth="1.4" />
 
       <ellipse cx="12" cy="12" rx="8.4" ry="3.6" stroke="currentColor" strokeWidth="1.35" />
+
+    </svg>
+
+  ),
+
+  megaphone: (
+
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+
+      <path d="M4.2 9.6h3.4l8.6-4.4v13.6l-8.6-4.4H4.2V9.6Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+
+      <path d="M7.6 14.4 9 19.2h2.6l-1.2-4.1M19 9.8a3 3 0 0 1 0 4.4" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" />
 
     </svg>
 
@@ -380,7 +393,6 @@ function buildDesktopSequence(root, viewport, leftTrack, rightTrack, headlineVis
       onUpdate: () => pose(),
       onToggle: (self) => {
         viewport.classList.toggle("is-pinned", self.isActive);
-        gsap.set(stack, { autoAlpha: self.isActive ? 1 : 0 });
       },
       onRefresh: () => {
         layout();
@@ -708,15 +720,13 @@ export default function Services() {
 
 
 
-  const titleWords = t("services.titleWords");
+  /* The centre headline is English display type in every language; the
+     translated question stays in the screen-reader/SEO text above it. */
+  const titleMark = "?";
 
-  const titleMark = t("services.titleMark");
+  const leadWord = HEADLINE_WORDS[0];
 
-  const words = Array.isArray(titleWords) ? titleWords : [t("services.title")];
-
-  const leadWord = words[0] || "";
-
-  const exitWords = words.slice(1);
+  const exitWords = HEADLINE_WORDS.slice(1);
 
 
 
@@ -744,9 +754,9 @@ export default function Services() {
 
               <span className="services-headline__sr">{t("services.title")}</span>
 
-              <span className="services-subtitle">OUR SERVICES</span>
+              <span className="services-subtitle">{t("services.revealLabel")}</span>
 
-              <span ref={headlineVisualRef} className="services-headline__visual" aria-hidden="true">
+              <span ref={headlineVisualRef} className="services-headline__visual" aria-hidden="true" dir="ltr" lang="en">
 
                 <span className="services-headline__line" style={{ "--services-line-exit-delay": servicesLineExitDelay(0) }}>
 

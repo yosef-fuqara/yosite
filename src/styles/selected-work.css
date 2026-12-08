@@ -732,3 +732,32 @@ html[lang="ru"] .selected-work__heading {
     min-height: 0;
   }
 }
+
+/* Arabic words are wider than the Latin/Hebrew headings at the same size. */
+@media (max-width: 767px) {
+  html[lang="ar"] .selected-work__heading {
+    font-size: clamp(2.4rem, 10.5vw, 4.25rem);
+    letter-spacing: 0;
+  }
+}
+
+/* Hebrew/Arabic (desktop reel): the same motion, mirrored. The heading panel sits
+   on the right, projects arrive from the left, and the sheet peels off to the right.
+   The JS flips the translate direction; this anchors the track to the right edge. */
+.selected-work.is-rtl:not(.is-stacked) .selected-work__track {
+  position: absolute;
+  top: 0;
+  right: 0;
+  flex-direction: row-reverse;
+}
+
+.selected-work.is-rtl:not(.is-stacked) .selected-work__panel--project {
+  border-left: 0;
+  border-right: 1px solid var(--work-line);
+}
+
+.selected-work.is-rtl:not(.is-stacked) .selected-work__blanket {
+  box-shadow:
+    -1.5rem 0 2.75rem rgba(0, 0, 0, 0.05),
+    -3.75rem 0 5.5rem rgba(0, 0, 0, 0.08);
+}
