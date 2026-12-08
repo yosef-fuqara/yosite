@@ -357,6 +357,39 @@ function bindHeadlineExit(pin, headlineVisual) {
   };
 }
 
+/**
+ * Phone: the headline is never held. It sits just above the first card and
+ * rides the card stack, so it rises from below once the last project lifts.
+ */
+const HEADLINE_CARD_GAP = 18;
+
+function bindHeadlineToStack(viewport, stack) {
+  const headline = viewport?.querySelector(".services-headline");
+  const visual = headline?.querySelector(".services-headline__visual");
+  const firstCard = stack?.querySelector(".services-card");
+  const label = headline?.querySelector(".services-subtitle");
+  if (!headline || !visual || !firstCard) {
+    return { follow: () => {}, measure: () => {}, release: () => {}, lead: () => 0 };
+  }
+
+  let restBottom = 0;
+  const measure = () => {
+    gsap.set(headline, { y: 0 });
+    restBottom = visual.getBoundingClientRect().bottom - viewport.getBoundingClientRect().top;
+  };
+  const follow = () => {
+    const cardTop = firstCard.getBoundingClientRect().top - viewport.getBoundingClientRect().top;
+    gsap.set(headline, { y: Math.round(cardTop - HEADLINE_CARD_GAP - restBottom), force3D: true });
+  };
+  const release = () => gsap.set(headline, { clearProps: "transform,y" });
+  /** Height of label + headline above the first card, so the stack starts low enough to hide it. */
+  const lead = () => {
+    const top = (label || visual).getBoundingClientRect().top;
+    return Math.ceil(visual.getBoundingClientRect().bottom - top + HEADLINE_CARD_GAP);
+  };
+  return { follow, measure, release, lead };
+}
+
 function buildDesktopSequence(root, viewport, leftTrack, rightTrack, headlineVisual, headlineReveal, flowerImg) {
   if (!leftTrack || !rightTrack) return undefined;
 
@@ -459,8 +492,10 @@ function buildStackedSequence(root, viewport, stack, headlineVisual, headlineRev
   };
 
   layout();
+  const rider = bindHeadlineToStack(viewport, stack);
 
-  const stackFrom = () => Math.round(trackRange(viewport, stack, true).from);
+  // The headline (above the first card) waits just below the screen edge.
+  const stackFrom = () => Math.round(stableViewportHeight() + 8 + rider.lead());
   const stackTo = () => Math.round(trackRange(viewport, stack, true).to);
 
   gsap.set(stack, {
@@ -475,11 +510,12 @@ function buildStackedSequence(root, viewport, stack, headlineVisual, headlineRev
     defaults: { ease: "none", lazy: false },
     scrollTrigger: {
       trigger: root,
-      start: () => `top+=${servicesStartOffset(root)} top`,
+      start: () => `top+=${servicesStartOffset(root) - Math.round(stableViewportHeight() * 0.22)} top`, // phone: no beat, the headline follows the lifting project
       end: "bottom bottom",
       scrub: true,
       invalidateOnRefresh: true,
       fastScrollEnd: false,
+      onUpdate: () => rider.follow(),
       onToggle: (self) => {
         viewport.classList.toggle("is-pinned", self.isActive);
         gsap.set(stack, { autoAlpha: self.isActive ? 1 : 0 });
@@ -491,6 +527,8 @@ function buildStackedSequence(root, viewport, stack, headlineVisual, headlineRev
           if (headlineReveal) gsap.set(headlineReveal, { height: "0.82em" });
         }
         sizeFlower(flowerImg, viewport);
+        rider.measure();
+        rider.follow();
       },
     },
   });
@@ -519,11 +557,12 @@ function buildStackedSequence(root, viewport, stack, headlineVisual, headlineRev
 
   tl.to({}, { duration: revealDuration }, revealStart);
 
-  const releaseExit = bindHeadlineExit(root, headlineVisual);
   sizeFlower(flowerImg, viewport);
+  rider.measure();
+  rider.follow();
 
   return () => {
-    releaseExit();
+    rider.release();
     viewport.classList.remove("is-pinned");
     root.style.removeProperty("height");
     clearFlower(flowerImg);

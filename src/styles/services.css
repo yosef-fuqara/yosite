@@ -902,3 +902,17 @@ html[lang="ar"] .services-card__title {
 .services-magnolia {
   direction: ltr;
 }
+
+/* Phone: the headline rides above the first card, so its label travels with it
+   instead of staying at the top of the screen. */
+@media (max-width: 767px) {
+  .services-scroll:not(.is-static) .services-subtitle {
+    position: relative;
+    top: auto;
+    left: auto;
+    align-self: center;
+    margin-bottom: 0.9rem;
+    transform: none;
+    font-size: 0.85rem;
+  }
+}
