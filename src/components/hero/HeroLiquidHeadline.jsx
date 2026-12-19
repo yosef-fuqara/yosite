@@ -39,7 +39,7 @@ function makeDisplacementTexture() {
   return displacementTexture;
 }
 
-export default function HeroLiquidHeadline({ heroRef, contentKey, children, ...props }) {
+export default function HeroLiquidHeadline({ heroRef, contentKey, children, as: Tag = "h1", ...props }) {
   const id = `hero-liquid-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const titleRef = useRef(null);
   const filterRef = useRef(null);
@@ -234,9 +234,9 @@ export default function HeroLiquidHeadline({ heroRef, contentKey, children, ...p
 
   return (
     <>
-      <h1 ref={titleRef} {...props}>
+      <Tag ref={titleRef} {...props}>
         {children}
-      </h1>
+      </Tag>
       <svg className="yo-hero__liquid-filter" aria-hidden="true" focusable="false">
         <defs>
           <filter

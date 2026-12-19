@@ -3,10 +3,11 @@ import { useLenis } from "lenis/react";
 import { useCallback } from "react";
 import { useI18n } from "../i18n/I18nContext";
 import { INERTIAL_SCROLL_TO } from "../utils/inertialScroll";
+import { LANG_CODES, LANGUAGES } from "../i18n/config";
 import { contactScreenScrollY, servicesIntroScrollY } from "../utils/pageGeometry";
 
 export default function Footer() {
-  const { t } = useI18n();
+  const { t, lang, setLang } = useI18n();
   const lenis = useLenis();
 
   /** Match FullscreenMenu anchor behavior (correct Y for services intro + contact). */
@@ -120,6 +121,28 @@ export default function Footer() {
           >
             {t("footer.privacy")}
           </a>
+          {/* Crawlable links to every language version. */}
+          <nav aria-label={t("nav.languagesAria")} className="flex items-center gap-3">
+            {LANG_CODES.map((code) => (
+              <a
+                key={code}
+                href={LANGUAGES[code].path}
+                hrefLang={LANGUAGES[code].htmlLang}
+                lang={LANGUAGES[code].htmlLang}
+                aria-current={code === lang ? "page" : undefined}
+                onClick={(event) => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  event.preventDefault();
+                  setLang(code);
+                }}
+                className={`text-[10px] font-light tracking-wider transition-colors duration-300 hover:text-white ${
+                  code === lang ? "text-neutral-300" : "text-neutral-500"
+                }`}
+              >
+                {LANGUAGES[code].name}
+              </a>
+            ))}
+          </nav>
         </div>
         <p className="text-[10px] text-neutral-500 font-light uppercase tracking-wider">
           {t("footer.studio")}

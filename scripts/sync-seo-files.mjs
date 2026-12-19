@@ -4,6 +4,7 @@
  * Run via: npm run seo:sync (also runs automatically before production build).
  */
 import { writeFileSync, existsSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -22,6 +23,23 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const publicDir = join(root, "public");
 const origin = SITE_URL.replace(/\/$/, "");
 const today = new Date().toISOString().slice(0, 10);
+
+/** Last commit date that touched these paths, so lastmod changes only when content does. */
+function lastChanged(paths) {
+  try {
+    const out = execFileSync("git", ["log", "-1", "--format=%cs", "--", ...paths], {
+      cwd: root,
+      stdio: ["ignore", "pipe", "ignore"],
+    })
+      .toString()
+      .trim();
+    return /^\d{4}-\d{2}-\d{2}$/.test(out) ? out : today;
+  } catch {
+    return today;
+  }
+}
+const contentDate = lastChanged(["src/i18n/locales", "src/seo", "src/data", "src/components", "index.html"]);
+const privacyDate = lastChanged(["src/pages/PrivacyPolicy.jsx"]);
 const pageUrl = (code) => `${origin}${LANGUAGES[code].path}`;
 
 const alternates = [
@@ -35,7 +53,7 @@ const alternates = [
 const languageUrls = LANG_CODES.map(
   (code) => `  <url>
     <loc>${pageUrl(code)}</loc>
-    <lastmod>${today}</lastmod>
+    <lastmod>${contentDate}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>${code === "en" ? "1.0" : "0.9"}</priority>
 ${alternates}
@@ -49,7 +67,7 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 ${languageUrls}
   <url>
     <loc>${PRIVACY_URL}</loc>
-    <lastmod>${today}</lastmod>
+    <lastmod>${privacyDate}</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>

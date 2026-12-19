@@ -12,6 +12,7 @@ import ar from "./locales/ar.json";
 import ru from "./locales/ru.json";
 import { DEFAULT_LANG, LANGUAGES, STORAGE_KEY, langFromPath } from "./config";
 import { SEO_LOCALES } from "../seo/seoLocales";
+import { SITE_URL, ogImageUrl } from "../seo/siteConfig";
 
 const messages = { en, he, ar, ru };
 
@@ -52,6 +53,11 @@ function setMeta(selector, value) {
   if (node && value) node.setAttribute("content", value);
 }
 
+function setLink(selector, value) {
+  const node = document.head.querySelector(selector);
+  if (node && value) node.setAttribute("href", value);
+}
+
 export function I18nProvider({ children }) {
   const [lang, setLangState] = useState(detectInitialLang);
 
@@ -80,6 +86,13 @@ export function I18nProvider({ children }) {
     setMeta('meta[name="description"]', seo.description);
     setMeta('meta[property="og:title"]', seo.title);
     setMeta('meta[property="og:description"]', seo.description);
+    /* Keep the head in step with the address bar after an in-page switch. */
+    const url = `${SITE_URL.replace(/\/$/, "")}${LANGUAGES[lang].path}`;
+    setLink('link[rel="canonical"]', url);
+    setMeta('meta[property="og:url"]', url);
+    setMeta('meta[property="og:image"]', ogImageUrl(lang));
+    setMeta('meta[name="twitter:image"]', ogImageUrl(lang));
+    setMeta('meta[property="og:locale"]', LANGUAGES[lang].ogLocale);
   }, [lang]);
 
   const tm = useCallback(

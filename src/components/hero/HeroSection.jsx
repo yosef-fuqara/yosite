@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { useReducedMotion } from "framer-motion";
 import { useI18n } from "../../i18n/I18nContext";
+import { SEO_LOCALES } from "../../seo/seoLocales";
 import { onPageIntroComplete } from "../../utils/pageIntroGate";
 import HeroLiquidHeadline from "./HeroLiquidHeadline";
 import HeroRotatingWord, { WORDS } from "./HeroRotatingWord";
@@ -34,7 +35,8 @@ function splitLetters(word, kind) {
 }
 
 export default function HeroSection() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const seoHeading = (SEO_LOCALES[lang] ?? SEO_LOCALES.en).h1;
   const rootRef = useRef(null);
   const reducedMotion = useReducedMotion();
   const entrancePlayed = useRef(false);
@@ -112,14 +114,17 @@ export default function HeroSection() {
   return (
     <section ref={rootRef} id="hero" className="yo-hero" aria-label="Hero">
       <div className="yo-hero__content">
+        {/* Display headline: a styled block, not the page's H1. The searchable
+            H1 (per language, from seoLocales.js) is the caption below. */}
         <HeroLiquidHeadline
+          as="div"
           heroRef={rootRef}
           contentKey={headlineKey}
           className="yo-hero__title"
-          aria-label={aria}
           /* The display headline is English type in every language: keep it LTR. */
           dir="ltr"
         >
+          <span className="sr-only">{aria}</span>
           {lines.map((line, index) => {
             const exitDelay = (index / 3 * 0.14).toFixed(2);
 
@@ -150,6 +155,8 @@ export default function HeroSection() {
           <span className="yo-hero__scroll-dot" />
         </div>
       </div>
+
+      <h1 className="yo-hero__seo-title">{seoHeading}</h1>
 
       <aside className="yo-hero__year" aria-label="Established 2026">
         <div className="yo-hero__year-inner">

@@ -701,6 +701,7 @@ html[dir="rtl"] .yo-hero__word-rotate[data-fx="scan"].is-run .is-next {
 
 .hero-about-zone[data-transition="active"] .yo-hero__meta,
 .hero-about-zone[data-transition="active"] .yo-hero__scroll-cue,
+.hero-about-zone[data-transition="active"] .yo-hero__seo-title,
 .hero-about-zone[data-transition="active"] .yo-hero__field,
 .hero-about-zone[data-transition="active"] .yo-hero__year {
   opacity: var(--hero-exit-opacity, 1);
@@ -833,6 +834,29 @@ html[dir="rtl"] .yo-hero__word-rotate[data-fx="scan"].is-run .is-next {
 .yo-hero__audio:not([data-entrance="done"]):not([data-entrance="playing"]) {
   visibility: hidden;
   opacity: 0;
+}
+
+/* ------------------------------------------------ searchable H1 caption */
+
+/* The page's real H1 (per language). Small editorial caption under the fold
+   line so the oversized display claim keeps its exact position. */
+.yo-hero__seo-title {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: clamp(1.4rem, 4.2vh, 2.6rem);
+  width: min(31rem, calc(100% - 8rem));
+  margin: 0;
+  transform: translateX(-50%);
+  font-family: var(--hero-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+  color: var(--hero-text-muted);
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
 }
 
 /* ---------------------------------------------------- founding year */

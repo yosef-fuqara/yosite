@@ -75,13 +75,17 @@ export default function LanguageSwitcher({
           const active = lang === code;
           return (
             <li key={code} role="none">
-              <button
-                type="button"
+              {/* Real links (/he/, /ar/...) so crawlers can follow every language. */}
+              <a
+                href={LANGUAGES[code].path}
+                hrefLang={LANGUAGES[code].htmlLang}
                 role="option"
                 aria-selected={active}
                 className="yo-lang__option"
                 data-active={active ? "true" : "false"}
-                onClick={() => {
+                onClick={(event) => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  event.preventDefault();
                   setLang(code);
                   setOpen(false);
                 }}
@@ -92,7 +96,7 @@ export default function LanguageSwitcher({
                 </span>
                 <span className="yo-lang__code">{LANGUAGES[code].label}</span>
                 <span className="yo-lang__dot" aria-hidden="true" />
-              </button>
+              </a>
             </li>
           );
         })}

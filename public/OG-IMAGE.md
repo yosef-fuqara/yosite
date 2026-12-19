@@ -1,11 +1,16 @@
-# Open Graph image (`og-image.png`)
+# Share images (Open Graph)
 
-Social previews (Facebook, LinkedIn, WhatsApp, Twitter/X) use **`/og-image.png`**.
+Social previews (WhatsApp, Facebook, LinkedIn, X) use one image per language:
 
-## Before production
+| Page  | File                  |
+|-------|-----------------------|
+| `/`   | `og-image.png`        |
+| `/he/`| `og-image-he.png`     |
+| `/ar/`| `og-image-ar.png`     |
+| `/ru/`| `og-image-ru.png`     |
 
-1. Replace `public/og-image.png` with a **1200×630 px** PNG or JPG (safe zone: keep text/logo inside the center).
-2. Match your real brand (the committed file is a **temporary placeholder** only).
-3. Run `npm run build` and confirm `https://YOUR_PRODUCTION_DOMAIN/og-image.png` loads after deploy.
+All are 1200×630 PNG. To replace one, keep the same file name and size.
+URLs come from `ogImageUrl()` in `src/seo/siteConfig.js`.
 
-URL and path are defined in `src/seo/siteConfig.js` (`OG_IMAGE_PATH`, `OG_IMAGE_URL`).
+`logo.png` (512×512) is the brand logo used in structured data (Google), and
+`apple-touch-icon.png` (180×180) is the home-screen icon on phones.

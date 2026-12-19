@@ -23,17 +23,26 @@ export const WHATSAPP_URL = "https://wa.me/972505114896";
  * Profile, LinkedIn...). Search engines and AI assistants use these `sameAs` links
  * to confirm that the profiles and this website are the same business.
  */
-export const SOCIAL_PROFILES = [];
+export const SOCIAL_PROFILES = ["https://www.instagram.com/yosite.web/"];
 
 /**
  * TODO(owner): your name as you want people to find you (e.g. "First Last").
  * Leave empty to keep the founder out of the structured data.
  */
-export const FOUNDER_NAME = "";
+export const FOUNDER_NAME = "Yosef Fuqara";
 
-/** Open Graph / Twitter share image (1200×630, served from /public). */
+const ORIGIN = SITE_URL.replace(/\/$/, "");
+
+/** Open Graph / Twitter share image (1200×630, served from /public). English = default. */
 export const OG_IMAGE_PATH = "/og-image.png";
 
-export const OG_IMAGE_URL = `${SITE_URL.replace(/\/$/, "")}${OG_IMAGE_PATH}`;
+export const OG_IMAGE_URL = `${ORIGIN}${OG_IMAGE_PATH}`;
+
+/** Per-language share image: /og-image.png (en), /og-image-he.png, /og-image-ar.png, /og-image-ru.png. */
+export const ogImageUrl = (lang) =>
+  lang && lang !== "en" ? `${ORIGIN}/og-image-${lang}.png` : OG_IMAGE_URL;
+
+/** Square brand logo for search results and structured data (512×512 PNG in /public). */
+export const LOGO_URL = `${ORIGIN}/logo.png`;
 
 export const PRIVACY_URL = `${SITE_URL}privacy-policy`;
