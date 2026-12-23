@@ -653,7 +653,11 @@ html[dir="rtl"] .yo-hero__word-rotate[data-fx="scan"].is-run .is-next {
   -webkit-backface-visibility: hidden;
 }
 
-.yo-hero[data-entrance="playing"] .yo-hero__char {
+/* The letters keep their own layer after the entrance as well. Dropping it the
+   moment the rise ends makes the browser redraw every glyph at a slightly
+   different sub-pixel position — a visible one-frame jump across the headline. */
+.yo-hero[data-entrance="playing"] .yo-hero__char,
+.yo-hero[data-entrance="done"] .yo-hero__char {
   will-change: transform;
 }
 

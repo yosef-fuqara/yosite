@@ -47,7 +47,7 @@
         });
       })();
     </script>
-    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=3" sizes="48x48 32x32 16x16" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=4" sizes="48x48 32x32 16x16" />
     <link rel="icon" type="image/png" href="/logo.png" sizes="512x512" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/models/yosite-intro.glb" as="fetch" crossorigin="anonymous" />
@@ -57,7 +57,7 @@
       <style>
         #yo-intro-boot { display: none !important; }
         html.yo-intro-pending, html.yo-intro-pending body { overflow: auto !important; background: #f7f7f7 !important; }
-        .yo-static-seo { max-width: 46rem; margin: 0 auto; padding: 3rem 1.5rem; font: 16px/1.6 system-ui, sans-serif; }
+        .yo-static-seo { visibility: visible !important; max-width: 46rem; margin: 0 auto; padding: 3rem 1.5rem; font: 16px/1.6 system-ui, sans-serif; }
       </style>
     </noscript>
 
@@ -73,6 +73,10 @@
         background: #000000 !important;
         overflow: hidden;
       }
+      /* The crawlable copy in #root is for no-JS readers; never flash it. */
+      .yo-static-seo {
+        visibility: hidden;
+      }
       #yo-intro-boot {
         position: fixed;
         inset: 0;
@@ -85,7 +89,8 @@
     <body class="bg-[#F7F7F7] text-black antialiased selection:bg-black/15 selection:text-black">
     <div id="yo-intro-boot" aria-hidden="true"></div>
     <script>
-      if ((location.pathname.replace(/\/+$/, "") || "/") === "/privacy-policy") {
+      var yoPath = location.pathname.replace(/\/+$/, "") || "/";
+      if (yoPath === "/privacy-policy" || /^\/(?:(?:he|ar|ru)\/)?projects$/.test(yoPath)) {
         document.documentElement.classList.remove("yo-intro-pending");
         document.getElementById("yo-intro-boot")?.remove();
       }

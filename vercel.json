@@ -8,6 +8,14 @@
   "rewrites": [
     { "source": "/:lang(he|ar|ru)", "destination": "/:lang/index.html" },
     { "source": "/:lang(he|ar|ru)/", "destination": "/:lang/index.html" },
+    { "source": "/projects", "destination": "/projects/index.html" },
+    { "source": "/projects/", "destination": "/projects/index.html" },
+    { "source": "/projects/:slug([a-z0-9-]+)", "destination": "/projects/:slug/index.html" },
+    { "source": "/projects/:slug([a-z0-9-]+)/", "destination": "/projects/:slug/index.html" },
+    { "source": "/projects/:slug([a-z0-9-]+)/:lang(he|ar|en)", "destination": "/projects/:slug/:lang/index.html" },
+    { "source": "/projects/:slug([a-z0-9-]+)/:lang(he|ar|en)/", "destination": "/projects/:slug/:lang/index.html" },
+    { "source": "/:lang(he|ar|ru)/projects", "destination": "/:lang/projects/index.html" },
+    { "source": "/:lang(he|ar|ru)/projects/", "destination": "/:lang/projects/index.html" },
     { "source": "/privacy-policy", "destination": "/privacy-policy/index.html" }
   ]
 }

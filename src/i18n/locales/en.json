@@ -21,7 +21,8 @@
     "soundOff": "Sound off",
     "soundOnAria": "Mute menu sounds",
     "soundOffAria": "Unmute menu sounds",
-    "headerCta": "DON’T LEAVE IT AN IDEA"
+    "headerCta": "DON’T LEAVE IT AN IDEA",
+    "projects": "Projects"
   },
   "hero": {
     "headlineLine1": "WEBSITES",
@@ -80,17 +81,21 @@
     "viewAll": "View all projects",
     "explore": "Explore project",
     "projects": {
+      "lines": {
+        "title": "Architecture Lines",
+        "description": "A site for an architecture and structural engineering firm in Beersheba."
+      },
       "one": {
-        "title": "Aurelia House",
-        "description": "A quiet architectural experience shaped by light, material, and landscape."
+        "title": "Ondine",
+        "description": "An online store for a fine-jewellery house — editorial, golden and fully shoppable."
       },
       "two": {
-        "title": "Veloura",
-        "description": "An editorial digital experience for a refined fashion and fragrance brand."
+        "title": "Studio Okre",
+        "description": "An architecture portfolio of concrete, light and a strict, clean grid."
       },
       "three": {
-        "title": "Nocturne Studio",
-        "description": "An immersive music platform built around sound, movement, and culture."
+        "title": "Tnua",
+        "description": "A Tel Aviv dance company site with a cinematic intro and motion on every scroll."
       }
     }
   },
@@ -172,7 +177,8 @@
         "title": "Performance & SEO",
         "desc": "Technical refinement that improves speed, accessibility and discoverability."
       }
-    }
+    },
+    "magnoliaAlt": "A white magnolia blossom"
   },
   "cta": {
     "title": "Ready to build?",
@@ -272,5 +278,106 @@
     "send": "LET'S MAKE IT REAL",
     "delivery": "One click away from bringing your idea to life.",
     "whatsapp": "Hi, my name is {name}.\n\nHere’s what my project is about:\n{details}"
+  },
+  "projectsPage": {
+    "eyebrow": "Archive",
+    "title": "All projects",
+    "intro": "Five sites, each for a different kind of business. Open any of them and explore it for real.",
+    "back": "Back to home",
+    "count": "{count} projects",
+    "footer": "Have a project in mind?",
+    "footerCta": "Let's talk",
+    "seoTitle": "All projects | YoSite",
+    "seoDescription": "Live concept websites by YoSite: a luxury jewellery store, an architecture portfolio, a fine-dining restaurant, sea-view real estate, an aesthetic clinic and an interactive impact report.",
+    "cat": {
+      "website": "Website",
+      "ecommerce": "E-commerce",
+      "branding": "Branding",
+      "campaign": "Social campaign",
+      "app": "Web app",
+      "landing": "Landing page",
+      "portfolio": "Portfolio",
+      "restaurant": "Restaurant",
+      "realestate": "Real estate",
+      "clinic": "Clinic",
+      "report": "Impact report",
+      "arts": "Performing arts"
+    },
+    "hint": "Scroll to browse",
+    "backShort": "Back",
+    "detail": {
+      "visit": "Open full screen",
+      "close": "Close",
+      "soon": "Live site coming soon",
+      "built": "What we built",
+      "style": "Style",
+      "open": "View project",
+      "newTab": "Open in a new tab",
+      "scrollHint": "That's the real site: scroll and click around inside it.",
+      "externalHint": "The site opens in a new tab, at its own address.",
+      "visitSite": "Open the live site"
+    },
+    "styles": {
+      "3d": "3D / WebGL",
+      "luxury": "Luxury",
+      "editorial": "Minimal / editorial",
+      "cinematic": "Cinematic",
+      "webgl": "WebGL motion",
+      "scrollytelling": "Scrollytelling",
+      "client": "Corporate",
+      "video": "Video-led motion"
+    },
+    "items": {
+      "architecture-lines": {
+        "title": "Architecture Lines",
+        "tagline": "An architecture and structural engineering firm from Beersheba.",
+        "description": "A company website for a firm with 25+ years of practice and 500 projects. A huge headline over the homes the firm designed, smooth scroll transitions, a project gallery and four languages — Hebrew, Arabic, English and Russian — each in its own reading direction.",
+        "highlights": [
+          "A full company website",
+          "Four languages, each in the right direction",
+          "Project gallery and scroll motion, with accessibility in mind"
+        ]
+      },
+      "ondine": {
+        "title": "Ondine",
+        "tagline": "An online store for a fine-jewellery house.",
+        "description": "An editorial e-commerce site in ivory and gold. The hero image opens from an arch to full screen as you scroll, and the whole shopping flow really works — filters, quick view, ring sizes and a bag that remembers what you chose.",
+        "highlights": [
+          "Arch-to-full-screen hero and a horizontal collection",
+          "Animated filters, sorting and quick view with ring sizes",
+          "A working shopping bag with a free-shipping progress bar"
+        ]
+      },
+      "studio-okre": {
+        "title": "Studio Okre",
+        "tagline": "A portfolio for an architecture practice.",
+        "description": "Concrete, ochre and a strict, clean grid. You fly through the letters of the logo into the first building, browse a project index with live image previews and open full case studies.",
+        "highlights": [
+          "A zoom-through-the-logo opening",
+          "Project index with a floating preview that follows the cursor",
+          "Case studies, a horizontal photo essay and an enquiry form"
+        ]
+      },
+      "tnua": {
+        "title": "Tnua",
+        "tagline": "A Tel Aviv contemporary dance company.",
+        "description": "A cinematic intro wipes diagonally into a duotone video and glitches into the hero. Then a dark panel rises over the page: a pinned reel of signature works with clips, a dot-matrix word that assembles and scatters, polaroids that fly in over a quote, collaborations that change as you scroll and a drifting backstage wall.",
+        "highlights": [
+          "Loader, diagonal wipe into video and an RGB glitch transition",
+          "Pinned horizontal repertoire with a timeline ruler and video pop-ups",
+          "Dot-matrix type, flying polaroids and a scroll-stepped partner slider"
+        ]
+      },
+      "open-lanes": {
+        "title": "Open Lanes",
+        "tagline": "An interactive annual report for a swimming foundation.",
+        "description": "A data story you scroll through: photo collages that scatter, a ring of photos orbiting the big question, text that fills in as you read, and full-screen numbers with charts that draw themselves — all in light, airy colours.",
+        "highlights": [
+          "Scroll-driven collage, orbit and image-to-card transitions",
+          "Animated data: circle charts, before/after diagram and counters",
+          "Chapter rail, progress capsule, share and a donation flow"
+        ]
+      }
+    }
   }
 }

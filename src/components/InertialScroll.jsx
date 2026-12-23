@@ -10,6 +10,7 @@ import {
 } from "../utils/inertialScroll";
 import { servicesIntroScrollY, contactScreenScrollY } from "../utils/pageGeometry";
 import { onPageIntroReady } from "../utils/pageIntroGate";
+import { closeProjects, isProjectsOpen } from "../utils/projectsOverlay";
 
 function isIntroLocked() {
   return document.documentElement.classList.contains("yo-intro-locked");
@@ -85,7 +86,20 @@ function InertialScrollBridge() {
         return;
       }
       lenis.start();
-      releaseToStartPosition(lenis);
+      // With autoToggle, start() only clears the overflow lock; Lenis flips
+      // isStopped a frame or two later, and scrollTo() is ignored until then.
+      // Wait for it, or deep links (/#selected-work, /#about) never scroll.
+      let tries = 0;
+      const releaseWhenRunning = () => {
+        if (cancelled) return;
+        if (lenis.isStopped && tries < 90) {
+          tries += 1;
+          requestAnimationFrame(releaseWhenRunning);
+          return;
+        }
+        releaseToStartPosition(lenis);
+      };
+      releaseWhenRunning();
     };
 
     syncLock();
@@ -115,6 +129,11 @@ function InertialScrollBridge() {
       if (isIntroLocked()) return;
 
       if (isTopHash(href)) {
+        // The logo over the archive layer: close it first, then glide to the top.
+        if (isProjectsOpen()) {
+          closeProjects({ jumpTo: () => 0 });
+          return;
+        }
         lenis.scrollTo(0, INERTIAL_SCROLL_TO);
       }
     };

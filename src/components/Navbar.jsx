@@ -2,6 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useLenis } from "lenis/react";
 import { useI18n } from "../i18n/I18nContext";
+import { pagePath } from "../i18n/config";
+import { isModifiedClick, leaveTo } from "../utils/pageTransition";
+import { closeProjects, isProjectsOpen } from "../utils/projectsOverlay";
+import SubPageLogo from "./SubPageLogo";
 import { isHeroMarksReady, onHeroMarksReady } from "../utils/pageIntroGate";
 import { INERTIAL_SCROLL_TO } from "../utils/inertialScroll";
 import { contactScreenScrollY } from "../utils/pageGeometry";
@@ -16,7 +20,9 @@ import "../styles/logo-mark.css";
 let navEntrancePlayed = false;
 
 export default function Navbar() {
-  const { t } = useI18n();
+  const { t, page, lang } = useI18n();
+  /** Standalone sub-page (a direct visit to /projects): header links load the home page. */
+  const home = page ? pagePath(lang) : null;
   const lenis = useLenis();
   const reducedMotion = useReducedMotion();
   const [entered, setEntered] = useState(
@@ -70,6 +76,14 @@ export default function Navbar() {
         travel = 0;
       }
     };
+    // The archive layer opens over the page: show the header again.
+    const onShow = () => {
+      travel = 0;
+      direction = 0;
+      applyShift(false);
+      setHidden(false);
+    };
+    window.addEventListener("yo:header-show", onShow);
     measure();
     const observer = new ResizeObserver(measure);
     if (hero) observer.observe(hero);
@@ -79,6 +93,7 @@ export default function Navbar() {
       observer.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", measure);
+      window.removeEventListener("yo:header-show", onShow);
     };
   }, []);
 
@@ -104,10 +119,21 @@ export default function Navbar() {
   }, [reducedMotion]);
 
   const showFinal = entered || reducedMotion || navEntrancePlayed;
-  const scrollToContact = () => {
+  const glideToContact = () => {
     const top = contactScreenScrollY();
     if (lenis) lenis.scrollTo(top, INERTIAL_SCROLL_TO);
     else window.scrollTo({ top, behavior: "smooth" });
+  };
+  const scrollToContact = () => {
+    if (home) {
+      leaveTo(`${home}#contact-screen`);
+      return;
+    }
+    if (isProjectsOpen()) {
+      closeProjects({ homePath: pagePath(lang), jumpTo: contactScreenScrollY });
+      return;
+    }
+    glideToContact();
   };
 
   return (
@@ -128,7 +154,7 @@ export default function Navbar() {
         }}
         transition={{ duration: reducedMotion ? 0 : 0.52, ease: [0.22, 1, 0.36, 1] }}
       >
-        <PageIntro />
+        <PageIntro skip={Boolean(page)} />
         <nav
           className="yo-nav mx-auto grid h-[4.25rem] max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center px-5 sm:px-8 lg:px-10"
           aria-label="Primary"
@@ -147,13 +173,33 @@ export default function Navbar() {
             <HeaderContactCTA onClick={scrollToContact} />
           </div>
 
-          <a href="#" className="yo-nav__logo" aria-label={t("nav.logoAria")}>
-            <span
-              className="yo-nav__logo-inner font-heading"
-              data-intro-logo-target=""
-            >
-              <LogoMark active={showFinal && !reducedMotion} />
-            </span>
+          <a
+            href={home ?? "#"}
+            className="yo-nav__logo"
+            aria-label={t("nav.logoAria")}
+            onClick={
+              home
+                ? (event) => {
+                    if (isModifiedClick(event)) return;
+                    event.preventDefault();
+                    leaveTo(home);
+                  }
+                : undefined
+            }
+          >
+            {home ? (
+              // No intro on a standalone sub-page: the real mark rises into place.
+              <span className="yo-nav__logo-inner font-heading">
+                <SubPageLogo />
+              </span>
+            ) : (
+              <span
+                className="yo-nav__logo-inner font-heading"
+                data-intro-logo-target=""
+              >
+                <LogoMark active={showFinal && !reducedMotion} />
+              </span>
+            )}
           </a>
         </nav>
       </motion.div>

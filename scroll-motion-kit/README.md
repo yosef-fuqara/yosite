@@ -70,8 +70,8 @@ npm install framer-motion
 
 | נושא | מה עושים |
 |------|-----------|
-| גלילה | Native browser scroll — **לא** Lenis / GSAP |
-| ספרייה | Framer Motion בלבד |
+| גלילה | Lenis בדף הבית, גלילה רגילה בדפי משנה |
+| ספרייה | Framer Motion לחשיפות פשוטות, GSAP + ScrollTrigger לטיימליינים ורצפים |
 | ברירת מחדל | `TextReveal` + `whileInView` עם `once: true` |
 | Parallax מקושר לגלילה | רק בדסktop, רק כמו `useScrollParallax` |
 | רקע | שכבה `fixed` מאחורי התוכן |

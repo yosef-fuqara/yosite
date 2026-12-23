@@ -1,0 +1,959 @@
+/* /projects — the archive as endless rain (ProjectsPage.jsx). */
+
+html.pr-lock,
+html.pr-lock body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.pr {
+  --pr-ink: #000000;
+  --pr-accent: #ff334e;
+  --pr-bg: #f7f7f7;
+  --pr-sans: "Familjen Grotesk Variable", Inter, system-ui, sans-serif;
+  --pr-pad: clamp(0.875rem, 2.5vw, 2.5rem);
+
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--pr-bg);
+  color: var(--pr-ink);
+  font-family: var(--pr-sans);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html[lang="he"] .pr {
+  --pr-sans: "Noto Sans Hebrew", "Familjen Grotesk Variable", system-ui, sans-serif;
+}
+
+html[lang="ar"] .pr {
+  --pr-sans: "Noto Sans Arabic", "Familjen Grotesk Variable", system-ui, sans-serif;
+}
+
+/* ── As a layer over the home page (ProjectsLayer.jsx) ── */
+
+.pr-layer {
+  position: fixed;
+  inset: 0;
+  /* Above the page and its side chrome (9000), under the header (9999)
+     and the parked intro logo (10000). */
+  z-index: 9100;
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Opened from a Selected Work card: only the project panel, over the home page. */
+.pr--panel-only {
+  background: transparent;
+}
+
+.pr--panel-only > .pr-field,
+.pr--panel-only > .pr-center,
+.pr--panel-only > .pr-back,
+.pr--panel-only > .pr-cta {
+  display: none;
+}
+
+/* Home page fully hidden under the layer: nothing to paint there. */
+html.yo-projects-covered .yo-home-main,
+html.yo-projects-covered .yo-hero__aside {
+  visibility: hidden;
+}
+
+html.yo-projects-open .scroll-rail,
+html.yo-projects-open .yo-hero__aside {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.4s ease;
+}
+
+/* ── The rain ──────────────────────────────────────────── */
+
+/* No z-index on the field or the title layer: either would start a new
+   stacking context and cut the title off from the cards it blends with. */
+.pr-field {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cards are placed by transform from the start edge of the screen. */
+.pr-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.pr-card__inner {
+  margin: 0;
+}
+
+.pr-card__frame {
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: clamp(0.55rem, 0.9vw, 0.9rem);
+  background: #e6e6e6;
+  box-shadow: 0 18px 40px -26px rgba(0, 0, 0, 0.35);
+}
+
+.pr-card__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.pr-card:hover .pr-card__img {
+  transform: scale(1.05);
+}
+
+.pr-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding-top: 0.45rem;
+  line-height: 1.2;
+}
+
+.pr-card__title {
+  font-size: clamp(0.78rem, 0.95vw, 0.95rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pr-card__tags {
+  color: rgba(0, 0, 0, 0.5);
+  font-size: clamp(0.66rem, 0.75vw, 0.75rem);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pr-card {
+  cursor: pointer;
+}
+
+.pr-card:focus-visible {
+  outline: none;
+}
+
+.pr-card:focus-visible .pr-card__frame {
+  outline: 2px solid var(--pr-accent);
+  outline-offset: 3px;
+}
+
+.pr-card__frame {
+  position: relative;
+}
+
+/* "View project" label that rises on hover */
+.pr-card__open {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  background: #000000;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  transition:
+    opacity 0.35s ease,
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.pr-card:hover .pr-card__open,
+.pr-card:focus-visible .pr-card__open {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.pr-card__live {
+  position: absolute;
+  top: 10px;
+  inset-inline-start: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.55rem 0.25rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #000000;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pr-card__live::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+}
+
+@media (hover: none) {
+  .pr-card__open {
+    display: none;
+  }
+}
+
+/* ── Project panel ─────────────────────────────────────── */
+
+.pp-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  /* One row exactly as tall as the room left under the header, so the card
+     can never grow under the header or off the bottom of the screen. */
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-items: center;
+  padding: var(--pp-top, 5.5rem) clamp(1rem, 3vw, 2.5rem) clamp(1rem, 2.4vw, 2rem);
+  font-family: var(--pr-sans);
+}
+
+.pp-panel__backdrop {
+  z-index: 0;
+  position: absolute;
+  inset: 0;
+  border: 0;
+  /* Solid veil, no blur: a blur over moving content costs every frame. */
+  background: rgba(247, 247, 247, 0.9);
+  cursor: pointer;
+}
+
+/* Scrolling inside the card never spills over to the page behind it. */
+.pp-panel__card,
+.pp-panel__card * {
+  overscroll-behavior: contain;
+}
+
+.pp-panel__card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  width: min(1120px, 100%);
+  max-height: 100%;
+  overflow: hidden;
+  border-radius: 1.4rem;
+  background: #ffffff;
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.06),
+    0 40px 90px -40px rgba(0, 0, 0, 0.45);
+}
+
+.pp-panel__close {
+  position: absolute;
+  top: 14px;
+  inset-inline-end: 14px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 0;
+  border-radius: 50%;
+  background: #000000;
+  color: #ffffff;
+  cursor: pointer;
+  transition:
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.3s ease;
+}
+
+.pp-panel__close:hover,
+.pp-panel__close:focus-visible {
+  transform: rotate(90deg);
+  background: var(--pr-accent);
+  outline: none;
+}
+
+.pp-panel__media {
+  min-height: 0;
+  overflow: hidden;
+  background: #ececec;
+}
+
+.pp-panel__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 22rem;
+  object-fit: cover;
+  /* Site screenshots: keep their left edge (logo and headline) in view. */
+  object-position: 0% 50%;
+}
+
+.pp-panel__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: clamp(1.6rem, 3.2vw, 2.8rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+.pp-panel__eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.pp-panel__eyebrow span {
+  padding: 0.28rem 0.65rem;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.pp-panel__eyebrow span:first-child {
+  border-color: #000000;
+  background: #000000;
+  color: #ffffff;
+}
+
+.pp-panel__title {
+  margin: 0.3rem 0 0;
+  font-size: clamp(2.1rem, 3.6vw, 3.4rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+}
+
+html[lang="he"] .pp-panel__title,
+html[lang="ar"] .pp-panel__title {
+  letter-spacing: -0.02em;
+}
+
+.pp-panel__tagline {
+  margin: 0;
+  font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.pp-panel__desc {
+  margin: 0;
+  color: rgba(0, 0, 0, 0.62);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.pp-panel__built h3 {
+  margin: 0.4rem 0 0.55rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(0, 0, 0, 0.5);
+}
+
+.pp-panel__built ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pp-panel__built li {
+  position: relative;
+  padding-inline-start: 1.2rem;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.pp-panel__built li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.5em;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--pr-accent);
+}
+
+.pp-panel__visit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: auto;
+  padding: 1rem 1.4rem;
+  border-radius: 999px;
+  background: #000000;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color 0.3s ease;
+}
+
+.pp-panel__visit:hover,
+.pp-panel__visit:focus-visible {
+  background: var(--pr-accent);
+  outline: none;
+}
+
+.pr[dir="rtl"] .pp-panel__visit svg {
+  transform: scaleX(-1);
+}
+
+.pp-panel__url {
+  margin: -0.3rem 0 0;
+  text-align: center;
+  color: rgba(0, 0, 0, 0.42);
+  font-size: 0.72rem;
+}
+
+.pp-panel__soon {
+  margin: auto 0 0;
+  padding: 0.9rem 1.2rem;
+  border-radius: 999px;
+  background: #f1f1f1;
+  color: rgba(0, 0, 0, 0.55);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Live projects: the real site, scrollable, inside the panel */
+.pp-panel--live .pp-panel__card {
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+  grid-template-rows: minmax(0, 1fr);
+  width: min(1380px, 100%);
+  height: 100%;
+  align-self: stretch;
+}
+
+.pp-live {
+  touch-action: auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #e9e9e9;
+}
+
+.pp-live__bar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.65rem 0.9rem;
+  background: #f3f3f3;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.pp-live__dots {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.pp-live__dots i {
+  width: 0.62rem;
+  height: 0.62rem;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+
+.pp-live__dots i:nth-child(2) {
+  background: #febc2e;
+}
+
+.pp-live__dots i:nth-child(3) {
+  background: #28c840;
+}
+
+.pp-live__url {
+  flex: 1;
+  max-width: 26rem;
+  margin: 0 auto;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background: #ffffff;
+  color: rgba(0, 0, 0, 0.55);
+  font-size: 0.72rem;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pp-live__screen {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pp-live__poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 0% 0%;
+  transition: opacity 0.5s ease;
+}
+
+.pp-live__frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  transform-origin: 0 0;
+  background: transparent;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.pp-live__fallback {
+  position: absolute;
+  left: 50%;
+  bottom: 1.2rem;
+  transform: translateX(-50%);
+  padding: 0.8rem 1.2rem;
+  border-radius: 999px;
+  background: #000000;
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* A real client site on its own domain: the picture opens it in a new tab. */
+.pp-live__screen--link {
+  display: block;
+  cursor: pointer;
+}
+
+.pp-live__screen--link .pp-live__poster {
+  object-position: 50% 0%;
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pp-live__screen--link:hover .pp-live__poster {
+  transform: scale(1.03);
+}
+
+.pp-live__go {
+  position: absolute;
+  left: 50%;
+  bottom: 1.4rem;
+  transform: translateX(-50%);
+  padding: 0.85rem 1.35rem;
+  border-radius: 999px;
+  background: #000000;
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.5);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pp-live__screen--link:hover .pp-live__go {
+  transform: translateX(-50%) translateY(-3px);
+}
+
+.pp-live__screen.is-loaded .pp-live__frame {
+  opacity: 1;
+}
+
+.pp-live__screen.is-loaded .pp-live__poster {
+  opacity: 0;
+}
+
+.pp-panel--live .pp-panel__body {
+  padding: clamp(1.4rem, 2.4vw, 2.2rem);
+}
+
+.pp-panel__hint {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.8rem;
+  background: #f4f4f4;
+  color: rgba(0, 0, 0, 0.6);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.pp-panel__actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+
+.pp-panel__actions .pp-panel__visit {
+  flex: 1;
+  margin-top: 0;
+}
+
+.pp-panel__newtab {
+  display: grid;
+  place-items: center;
+  width: 3.2rem;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  color: #000000;
+  transition:
+    border-color 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.pp-panel__newtab:hover,
+.pp-panel__newtab:focus-visible {
+  border-color: #000000;
+  background: #f4f4f4;
+  outline: none;
+}
+
+.pr[dir="rtl"] .pp-panel__newtab svg {
+  transform: scaleX(-1);
+}
+
+/* the close button sits on the info side, over white */
+.pp-panel--live .pp-panel__close {
+  top: 12px;
+}
+
+@media (max-width: 760px) {
+  .pp-panel {
+    justify-items: stretch;
+    align-items: end;
+    padding: var(--pp-top, 4.5rem) 0 0;
+  }
+
+  .pp-panel__card {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    width: 100%;
+    border-radius: 1.4rem 1.4rem 0 0;
+  }
+
+  .pp-panel__media img {
+    min-height: 0;
+    height: 30vh;
+  }
+
+  .pp-panel--live .pp-panel__card {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1.7fr) minmax(0, 1fr);
+    height: 100%;
+  }
+
+  .pp-live__bar {
+    padding: 0.5rem 3.4rem;
+  }
+
+  .pp-live__dots {
+    display: none;
+  }
+
+  .pp-panel--live .pp-panel__close {
+    top: 6px;
+    width: 2.3rem;
+    height: 2.3rem;
+  }
+}
+
+/* ── Title in the middle, readable over any card ──────── */
+
+.pr-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.7rem, 1.6vw, 1.2rem);
+  padding: 0 var(--pr-pad);
+  text-align: center;
+  pointer-events: none;
+}
+
+/* White + difference = black on the page, inverted over images. */
+.pr-blend {
+  display: inline-block;
+  color: #ffffff;
+  mix-blend-mode: difference;
+}
+
+.pr-eyebrow {
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.pr-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  margin: 0;
+  font-size: clamp(3.4rem, 11vw, 11.5rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.065em;
+}
+
+html[lang="he"] .pr-title,
+html[lang="ar"] .pr-title {
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.pr-title-text {
+  display: inline-block;
+}
+
+.pr-word {
+  display: inline-block;
+  white-space: pre;
+}
+
+.pr-title-dot {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 0.15em;
+  height: 0.15em;
+  margin-inline-start: 0.05em;
+  border-radius: 50%;
+  background: var(--pr-accent);
+}
+
+.pr-intro {
+  max-width: 30rem;
+  margin: 0;
+  font-size: clamp(0.92rem, 1.25vw, 1.1rem);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.pr-hint {
+  margin: clamp(0.4rem, 1.4vw, 1.2rem) 0 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.pr-hint__arrows {
+  display: inline-block;
+  animation: pr-hint-bob 2.4s ease-in-out infinite;
+}
+
+@keyframes pr-hint-bob {
+  0%,
+  100% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+/* ── Back button (the header above is the site's own Navbar) ── */
+
+.pr-back {
+  position: absolute;
+  z-index: 5;
+  top: calc(4.25rem + clamp(0.5rem, 1.2vw, 1rem));
+  inset-inline-start: clamp(1.25rem, 2.2vw, 2.5rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--pr-ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.pr-back__circle {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--pr-ink);
+  color: #ffffff;
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.5);
+  transition:
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.3s ease;
+}
+
+.pr[dir="rtl"] .pr-back__circle svg {
+  transform: scaleX(-1);
+}
+
+.pr-back:hover .pr-back__circle,
+.pr-back:focus-visible .pr-back__circle {
+  transform: translateX(-3px);
+  background: var(--pr-accent);
+}
+
+.pr[dir="rtl"] .pr-back:hover .pr-back__circle,
+.pr[dir="rtl"] .pr-back:focus-visible .pr-back__circle {
+  transform: translateX(3px);
+}
+
+.pr-back:focus-visible {
+  outline: none;
+}
+
+.pr-back__label {
+  padding: 0.35rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(247, 247, 247, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* ── Contact pill ─────────────────────────────────────── */
+
+.pr-cta {
+  position: absolute;
+  z-index: 5;
+  bottom: clamp(0.9rem, 2vw, 1.6rem);
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.45rem 0.45rem 0.45rem 1.1rem;
+  border-radius: 999px;
+  background: var(--pr-ink);
+  color: #ffffff;
+  font-size: 0.8rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  box-shadow: 0 16px 36px -18px rgba(0, 0, 0, 0.6);
+}
+
+.pr[dir="rtl"] .pr-cta {
+  padding: 0.45rem 1.1rem 0.45rem 0.45rem;
+}
+
+.pr-cta__q {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.pr-cta__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.95rem;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #000000;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.pr-cta:hover .pr-cta__go {
+  background: var(--pr-accent);
+  color: #ffffff;
+}
+
+/* ── Phone ─────────────────────────────────────────────── */
+
+@media (max-width: 639px) {
+  .pr-back__label {
+    display: none;
+  }
+
+  .pr-back__circle {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .pr-title {
+    font-size: clamp(3rem, 15vw, 4.6rem);
+  }
+
+  .pr-intro {
+    max-width: 18rem;
+    font-size: 0.9rem;
+  }
+
+  .pr-cta__q {
+    display: none;
+  }
+
+  .pr-cta,
+  .pr[dir="rtl"] .pr-cta {
+    padding: 0.35rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pr-card__img,
+  .pr-back__circle {
+    transition: none;
+  }
+
+  .pr-hint__arrows {
+    animation: none;
+  }
+}
+
+/* Header mark on a standalone sub-page (SubPageLogo.jsx). */
+.yo-subpage-logo {
+  display: block;
+  width: auto;
+  height: clamp(1.6rem, 2.1vw, 2rem);
+  user-select: none;
+}
+
+/* While a project is open, the page's own buttons step back. */
+.pr-back,
+.pr-cta {
+  transition: opacity 0.3s ease;
+}
+
+.pr.has-panel .pr-back,
+.pr.has-panel .pr-cta {
+  opacity: 0;
+  pointer-events: none;
+}

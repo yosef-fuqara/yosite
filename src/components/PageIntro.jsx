@@ -170,7 +170,8 @@ function parkNavChrome() {
   });
 }
 
-export default function PageIntro() {
+/** `skip`: sub-pages (/projects) show the header straight away, no intro. */
+export default function PageIntro({ skip: skipIntro = false } = {}) {
   const rootRef = useRef(null);
   const startPlaybackRef = useRef(null);
   const failPlaybackRef = useRef(null);
@@ -317,7 +318,7 @@ export default function PageIntro() {
       }
     };
 
-    const skip = introPlayed || hasDeepLink();
+    const skip = skipIntro || introPlayed || hasDeepLink();
     if (skip) {
       finish();
       markHeroMarksReady();

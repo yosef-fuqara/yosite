@@ -3,7 +3,9 @@ import { useLenis } from "lenis/react";
 import { useCallback } from "react";
 import { useI18n } from "../i18n/I18nContext";
 import { INERTIAL_SCROLL_TO } from "../utils/inertialScroll";
-import { LANG_CODES, LANGUAGES } from "../i18n/config";
+import { LANG_CODES, LANGUAGES, pagePath } from "../i18n/config";
+import { isModifiedClick } from "../utils/pageTransition";
+import { openProjects } from "../utils/projectsOverlay";
 import { contactScreenScrollY, servicesIntroScrollY } from "../utils/pageGeometry";
 
 export default function Footer() {
@@ -13,6 +15,12 @@ export default function Footer() {
   /** Match FullscreenMenu anchor behavior (correct Y for services intro + contact). */
   const handleFooterNav = useCallback(
     (event, href) => {
+      if (href && !href.startsWith("#")) {
+        if (isModifiedClick(event)) return;
+        event.preventDefault();
+        openProjects(href);
+        return;
+      }
       event.preventDefault();
       if (!href || href === "#" || href === "#hero" || href === "#top") {
         if (lenis) lenis.scrollTo(0, INERTIAL_SCROLL_TO);
@@ -70,6 +78,7 @@ export default function Footer() {
           {[
             { href: "#", label: t("nav.home") },
             { href: "#selected-work", label: t("nav.workShort") },
+            { href: pagePath(lang, "projects"), label: t("nav.projects") },
             { href: "#about", label: t("nav.about") },
             { href: "#services-intro", label: t("nav.services") },
             { href: "#contact-screen", label: t("nav.contact") },

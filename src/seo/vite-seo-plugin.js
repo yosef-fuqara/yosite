@@ -16,7 +16,11 @@ import {
   PRIVACY_URL,
 } from "./siteConfig.js";
 import { SEO_LOCALES } from "./seoLocales.js";
-import { LANGUAGES, LANG_CODES, langFromPath } from "../i18n/config.js";
+import { LANGUAGES, LANG_CODES, langFromPath, pageFromPath, pagePath } from "../i18n/config.js";
+import { ALL_PROJECTS } from "../data/allProjects.js";
+
+/** While the archive still shows placeholder projects, keep it out of search results. */
+export const PROJECTS_INDEXABLE = !ALL_PROJECTS.some((project) => project.placeholder);
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ORIGIN = SITE_URL.replace(/\/$/, "");
@@ -165,12 +169,103 @@ export function renderStaticContent(lang) {
         <p>${e(seo.description)}</p>
         <section><h2>${e(seo.aboutHeading)}</h2><p>${e(m.about.body)}</p></section>
         <section><h2>${e(seo.servicesHeading)}</h2><ul>${cards}</ul><p>${e(m.services.tickerItems.join(" · "))}</p></section>
-        <section><h2>${e(m.work.headingLine1)} ${e(m.work.headingLine2)}</h2><ul>${projects}</ul></section>
+        <section><h2>${e(m.work.headingLine1)} ${e(m.work.headingLine2)}</h2><ul>${projects}</ul><p><a href="${pagePath(lang, "projects")}">${e(m.work.viewAll)}</a></p></section>
         <section><h2>${e(seo.contactHeading)}</h2><p>${e(seo.contactText)} <a href="${WHATSAPP_URL}">WhatsApp ${e(PHONE_DISPLAY)}</a></p></section>
         <nav aria-label="${e(seo.languagesHeading)}"><h2>${e(seo.languagesHeading)}</h2><ul>${languages}</ul></nav>
       </main>
       <footer><a href="/privacy-policy">${e(m.footer.privacy)}</a></footer>
     </div>`;
+}
+
+export function projectsUrl(lang) {
+  return `${ORIGIN}${pagePath(lang, "projects")}`;
+}
+
+function projectTitle(project, messages) {
+  if (project.workKey) return messages.work.projects[project.workKey].title;
+  return project.title ?? messages.projectsPage.items?.[project.id]?.title ?? project.id;
+}
+
+function renderProjectsHead(lang) {
+  const m = loadMessages(lang).projectsPage;
+  const url = projectsUrl(lang);
+  const alternates = LANG_CODES.map(
+    (code) => `<link rel="alternate" hreflang="${LANGUAGES[code].htmlLang}" href="${projectsUrl(code)}" />`,
+  );
+  alternates.push(`<link rel="alternate" hreflang="x-default" href="${projectsUrl("en")}" />`);
+  const jsonLd = JSON.stringify(
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "CollectionPage",
+          "@id": `${url}#webpage`,
+          url,
+          name: m.seoTitle,
+          description: m.seoDescription,
+          inLanguage: LANGUAGES[lang].htmlLang,
+          isPartOf: { "@id": `${SITE_URL}#website` },
+          about: { "@id": `${SITE_URL}#business` },
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: SITE_NAME, item: pageUrl(lang) },
+            { "@type": "ListItem", position: 2, name: m.title, item: url },
+          ],
+        },
+      ],
+    },
+    null,
+    2,
+  ).replace(/</g, "\\u003c");
+
+  return [
+    `<title>${escapeHtml(m.seoTitle)}</title>`,
+    `<meta name="description" content="${escapeHtml(m.seoDescription)}" />`,
+    `<meta name="robots" content="${PROJECTS_INDEXABLE ? "index, follow, max-image-preview:large" : "noindex, follow"}" />`,
+    `<link rel="canonical" href="${url}" />`,
+    ...alternates,
+    `<meta property="og:title" content="${escapeHtml(m.seoTitle)}" />`,
+    `<meta property="og:description" content="${escapeHtml(m.seoDescription)}" />`,
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:url" content="${url}" />`,
+    `<meta property="og:image" content="${ogImageUrl(lang)}" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:site_name" content="${escapeHtml(SITE_NAME)}" />`,
+    `<meta property="og:locale" content="${LANGUAGES[lang].ogLocale}" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:title" content="${escapeHtml(m.seoTitle)}" />`,
+    `<meta name="twitter:description" content="${escapeHtml(m.seoDescription)}" />`,
+    `<meta name="twitter:image" content="${ogImageUrl(lang)}" />`,
+    `<script type="application/ld+json">\n${jsonLd}\n    </script>`,
+  ].join("\n    ");
+}
+
+function renderProjectsStatic(lang) {
+  const messages = loadMessages(lang);
+  const m = messages.projectsPage;
+  const e = escapeHtml;
+  const items = ALL_PROJECTS.map(
+    (project) =>
+      `<li><h2>${project.href ? `<a href="${project.href}">${e(projectTitle(project, messages))}</a>` : e(projectTitle(project, messages))}</h2><p>${e(m.items?.[project.id]?.tagline ?? m.cat[project.category])} · ${project.year}</p></li>`,
+  ).join("");
+
+  return `<div class="yo-static-seo" lang="${LANGUAGES[lang].htmlLang}" dir="${LANGUAGES[lang].dir}">
+      <header><p><a href="${pagePath(lang)}">${e(SITE_NAME)}</a> — <a href="${pagePath(lang)}">${e(m.back)}</a></p></header>
+      <main>
+        <h1>${e(m.title)}</h1>
+        <p>${e(m.intro)}</p>
+        <ul>${items}</ul>
+        <p>${e(m.footer)} <a href="${WHATSAPP_URL}">WhatsApp ${e(PHONE_DISPLAY)}</a></p>
+      </main>
+    </div>`;
+}
+
+/** The intro's 3D model is only needed on the home page. */
+function dropIntroPreload(html) {
+  return html.replace(/\s*<link rel="preload" href="\/models\/yosite-intro\.glb"[^>]*>/, "");
 }
 
 function renderPrivacyHead() {
@@ -188,9 +283,16 @@ function renderPrivacyHead() {
   ].join("\n    ");
 }
 
-function renderPage(html, lang) {
+function renderPage(html, lang, page = null) {
+  if (page === "projects") {
+    return dropIntroPreload(html)
+      .replaceAll("%HTML_LANG%", LANGUAGES[lang].htmlLang)
+      .replaceAll("%HTML_DIR%", LANGUAGES[lang].dir)
+      .replace("%SEO_HEAD%", renderProjectsHead(lang))
+      .replace("%SEO_STATIC%", renderProjectsStatic(lang));
+  }
   if (lang === "privacy") {
-    return html
+    return dropIntroPreload(html)
       .replaceAll("%HTML_LANG%", "en")
       .replaceAll("%HTML_DIR%", "ltr")
       .replace("%SEO_HEAD%", renderPrivacyHead())
@@ -205,8 +307,8 @@ function renderPage(html, lang) {
 
 function pageForUrl(url = "/") {
   const path = url.split(/[?#]/)[0];
-  if ((path.replace(/\/+$/, "") || "/") === "/privacy-policy") return "privacy";
-  return langFromPath(path) ?? "en";
+  if ((path.replace(/\/+$/, "") || "/") === "/privacy-policy") return { lang: "privacy", page: null };
+  return { lang: langFromPath(path) ?? "en", page: pageFromPath(path) };
 }
 
 /**
@@ -234,7 +336,8 @@ export function yoSiteSeoPlugin() {
           template = html;
           return renderPage(html, "en");
         }
-        return renderPage(html, pageForUrl(ctx.originalUrl || ctx.path));
+        const { lang, page } = pageForUrl(ctx.originalUrl || ctx.path);
+        return renderPage(html, lang, page);
       },
     },
     closeBundle() {
@@ -246,7 +349,13 @@ export function yoSiteSeoPlugin() {
         mkdirSync(dir, { recursive: true });
         writeFileSync(join(dir, "index.html"), renderPage(template, page), "utf8");
       }
-      console.log(`[yosite-seo] wrote ${pages.length} localized pages in ${outDir.replace(root, ".")}`);
+      for (const code of LANG_CODES) {
+        const folder = code === "en" ? "projects" : join(code, "projects");
+        const dir = join(outDir, folder);
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(join(dir, "index.html"), renderPage(template, code, "projects"), "utf8");
+      }
+      console.log(`[yosite-seo] wrote ${pages.length + LANG_CODES.length} localized pages in ${outDir.replace(root, ".")}`);
     },
   };
 }

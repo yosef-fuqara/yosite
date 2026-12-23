@@ -1,31 +1,15 @@
 /**
- * Selected work entries.
+ * Selected work on the home page: a real client site, then three of the live concept sites.
  *
- * Set `image` to a public path (e.g. "/work/project-one.webp") when the
- * real asset is ready. Leave it null/empty to keep the frame fully black.
- * `video` is an optional muted hover preview; `image` remains the poster.
- * `href` is the project destination; replace "#" when pages exist.
+ * `project` is the id in allProjects.js — clicking the card opens the projects
+ * archive with that project's live preview already open.
+ * Titles and descriptions: work.projects.<id> in the locale files.
  */
 export const PROJECTS = [
-  {
-    id: "one",
-    image: "/work/aurelia-house.png",
-    video: "/work/aurelia-house.mp4",
-    href: "#",
-  },
-  {
-    id: "two",
-    image: "/work/veloura.png",
-    video: "/work/veloura.mp4",
-    href: "#",
-  },
-  {
-    id: "three",
-    image: "/work/nocturne-studio.png",
-    video: "/work/nocturne-studio.mp4",
-    videoCrop: "nocturne",
-    href: "#",
-  },
+  { id: "lines", project: "architecture-lines", image: "/work/showcase/architecture-lines.webp" },
+  { id: "one", project: "ondine", image: "/work/showcase/ondine-wide.webp" },
+  { id: "two", project: "studio-okre", image: "/work/showcase/studio-okre.webp" },
+  { id: "three", project: "tnua", image: "/work/showcase/tnua-wide.webp" },
 ];
 
 export const PROJECT_COUNT = PROJECTS.length;

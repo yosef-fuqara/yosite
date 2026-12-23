@@ -133,6 +133,8 @@
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
+  /* Words never touch, however many links there are. */
+  column-gap: clamp(1.1rem, 1.7vw, 1.75rem);
   width: var(--yo-menu-extent);
   margin: 0;
   padding: 0;

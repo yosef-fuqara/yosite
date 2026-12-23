@@ -858,7 +858,7 @@ export default function Services() {
                 <img
                   className="services-magnolia__img"
                   src="/flower/magnolia.webp"
-                  alt=""
+                  alt={t("services.magnoliaAlt")}
                   width={568}
                   height={915}
                   draggable="false"

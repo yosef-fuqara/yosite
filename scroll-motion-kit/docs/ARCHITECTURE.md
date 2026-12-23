@@ -90,8 +90,8 @@ Optional for Lottie pattern:
 
 ## What is NOT used
 
-- Lenis
-- GSAP / ScrollTrigger
+(Lenis and GSAP / ScrollTrigger are now part of the site — see SKILL.md.)
+
 - Locomotive Scroll
 - react-scroll-parallax
 - Scroll snap

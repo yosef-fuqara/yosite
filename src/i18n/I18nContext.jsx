@@ -10,9 +10,10 @@ import en from "./locales/en.json";
 import he from "./locales/he.json";
 import ar from "./locales/ar.json";
 import ru from "./locales/ru.json";
-import { DEFAULT_LANG, LANGUAGES, STORAGE_KEY, langFromPath } from "./config";
+import { DEFAULT_LANG, LANGUAGES, STORAGE_KEY, langFromPath, pagePath } from "./config";
 import { SEO_LOCALES } from "../seo/seoLocales";
 import { SITE_URL, ogImageUrl } from "../seo/siteConfig";
+import { useProjectsOpen } from "../utils/projectsOverlay";
 
 const messages = { en, he, ar, ru };
 
@@ -38,8 +39,8 @@ function detectInitialLang() {
 }
 
 /** Keep the address bar on the chosen language's URL without reloading the page. */
-function syncUrl(code) {
-  const target = LANGUAGES[code].path;
+function syncUrl(code, page) {
+  const target = pagePath(code, page);
   if (window.location.pathname === target) return;
   window.history.replaceState(
     window.history.state,
@@ -58,7 +59,8 @@ function setLink(selector, value) {
   if (node && value) node.setAttribute("href", value);
 }
 
-export function I18nProvider({ children }) {
+/** `page` names a sub-page ("projects") so URLs and the head follow that page. */
+export function I18nProvider({ children, page = null }) {
   const [lang, setLangState] = useState(detectInitialLang);
 
   const setLang = useCallback((code) => {
@@ -72,6 +74,9 @@ export function I18nProvider({ children }) {
   }, []);
 
   const { dir, htmlLang } = LANGUAGES[lang];
+  // The archive layer over the home page counts as the projects page for the URL and head.
+  const projectsLayerOpen = useProjectsOpen();
+  const urlPage = page ?? (projectsLayerOpen ? "projects" : null);
 
   useEffect(() => {
     document.documentElement.lang = htmlLang;
@@ -79,21 +84,27 @@ export function I18nProvider({ children }) {
   }, [htmlLang, dir]);
 
   useEffect(() => {
-    syncUrl(lang);
-    const seo = SEO_LOCALES[lang];
-    if (!seo) return;
+    syncUrl(lang, urlPage);
+    const base = SEO_LOCALES[lang];
+    if (!base) return;
+    const pageSeo = urlPage === "projects" ? messages[lang].projectsPage : null;
+    const seo = pageSeo
+      ? { title: pageSeo.seoTitle, description: pageSeo.seoDescription }
+      : base;
     document.title = seo.title;
     setMeta('meta[name="description"]', seo.description);
     setMeta('meta[property="og:title"]', seo.title);
     setMeta('meta[property="og:description"]', seo.description);
+    setMeta('meta[name="twitter:title"]', seo.title);
+    setMeta('meta[name="twitter:description"]', seo.description);
     /* Keep the head in step with the address bar after an in-page switch. */
-    const url = `${SITE_URL.replace(/\/$/, "")}${LANGUAGES[lang].path}`;
+    const url = `${SITE_URL.replace(/\/$/, "")}${pagePath(lang, urlPage)}`;
     setLink('link[rel="canonical"]', url);
     setMeta('meta[property="og:url"]', url);
     setMeta('meta[property="og:image"]', ogImageUrl(lang));
     setMeta('meta[name="twitter:image"]', ogImageUrl(lang));
     setMeta('meta[property="og:locale"]', LANGUAGES[lang].ogLocale);
-  }, [lang]);
+  }, [lang, urlPage]);
 
   const tm = useCallback(
     (key) => {
@@ -120,8 +131,8 @@ export function I18nProvider({ children }) {
   );
 
   const value = useMemo(
-    () => ({ lang, setLang, t, tm, dir, isRtl: dir === "rtl" }),
-    [lang, setLang, t, tm, dir]
+    () => ({ lang, setLang, t, tm, dir, isRtl: dir === "rtl", page }),
+    [lang, setLang, t, tm, dir, page]
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

@@ -1,12 +1,12 @@
 ---
-description: Yo-site scroll and motion patterns — native scroll + Framer Motion
+description: Yo-site scroll and motion patterns — Lenis + Framer Motion + GSAP
 globs: src/components/**/*.jsx
 alwaysApply: false
 ---
 
 # Scroll Motion (Yo-Site)
 
-Native browser scroll + Framer Motion only. No Lenis, GSAP, or ScrollTrigger.
+Lenis inertial scroll on the home page, Framer Motion for simple reveals, GSAP + ScrollTrigger for timelines and sequences (scoped `gsap.context()` + `ctx.revert()`). No other scroll libraries.
 
 ## Default pattern
 

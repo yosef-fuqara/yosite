@@ -4,6 +4,9 @@ import gsap from "gsap";
 import { useLenis } from "lenis/react";
 import { useReducedMotion } from "framer-motion";
 import { useI18n } from "../../i18n/I18nContext";
+import { pagePath } from "../../i18n/config";
+import { leaveTo } from "../../utils/pageTransition";
+import { closeProjects, isProjectsOpen, openProjects } from "../../utils/projectsOverlay";
 import { INERTIAL_SCROLL_TO } from "../../utils/inertialScroll";
 import { contactScreenScrollY, servicesIntroScrollY } from "../../utils/pageGeometry";
 import { playMenuSound } from "../../utils/menuSound";
@@ -73,10 +76,11 @@ function getMenuLayout(slot, list) {
   return "drawer";
 }
 
-function navItems(t) {
+function navItems(t, lang) {
   return [
     { id: "home", label: t("nav.home"), href: "#" },
     { id: "work", label: t("nav.workShort"), href: "#selected-work" },
+    { id: "projects", label: t("nav.projects"), href: pagePath(lang, "projects") },
     { id: "about", label: t("nav.about"), href: "#about" },
     { id: "services", label: t("nav.services"), href: "#services-intro" },
     { id: "contact", label: t("nav.contact"), href: "#contact-screen" },
@@ -115,7 +119,9 @@ function lineExtent(slot, list) {
     const logoLeft = logo.getBoundingClientRect().left;
     if (logoLeft > start) maxRight = Math.min(maxRight, logoLeft - LOGO_GAP);
   }
-  return Math.round(gsap.utils.clamp(MIN_ROW_EXTENT, 268, maxRight - start));
+  // As long as the links need (with their gaps), never less than the original 268px.
+  const needed = Math.max(268, Math.ceil(measureRowNavWidth(list)) + 4);
+  return Math.round(gsap.utils.clamp(MIN_ROW_EXTENT, needed, maxRight - start));
 }
 
 function focusablesIn(root) {
@@ -126,7 +132,7 @@ function focusablesIn(root) {
 }
 
 export default function FullscreenMenu() {
-  const { t } = useI18n();
+  const { t, lang, page } = useI18n();
   const reducedMotion = useReducedMotion();
   const lenis = useLenis();
   const listId = useId();
@@ -151,7 +157,7 @@ export default function FullscreenMenu() {
       : "menu",
   );
 
-  const items = navItems(t);
+  const items = navItems(t, lang);
 
   const applyExtent = useCallback(() => {
     const slot = slotRef.current;
@@ -483,30 +489,57 @@ export default function FullscreenMenu() {
     closeMenu({ restoreFocus: false });
     const delay = reducedMotion ? 0 : 420;
     window.setTimeout(() => {
-      if (!href || href === "#" || href === "#hero" || href === "#top") {
-        if (lenis) lenis.scrollTo(0, INERTIAL_SCROLL_TO);
-        else window.scrollTo({ top: 0, behavior: "smooth" });
+      if (href && !href.startsWith("#")) {
+        if (page || isProjectsOpen()) return; // already on the archive
+        openProjects(href);
         return;
       }
-      if (href === "#contact-form" || href === "#contact" || href === "#contact-screen") {
-        const top = contactScreenScrollY();
-        if (lenis) lenis.scrollTo(top, INERTIAL_SCROLL_TO);
-        else window.scrollTo({ top, behavior: "smooth" });
+      // Standalone /projects page: section links load the home page there.
+      if (page) {
+        leaveTo(`${pagePath(lang)}${!href || href === "#" ? "" : href}`);
         return;
       }
-      const servicesIntro = href === "#services-intro" || href === "#services" || href === "#services-heading";
-      if (servicesIntro) {
-        const top = servicesIntroScrollY();
-        if (lenis) lenis.scrollTo(top, INERTIAL_SCROLL_TO);
-        else window.scrollTo({ top, behavior: "smooth" });
+      // Archive layer open: close it, then go to the section as usual.
+      if (isProjectsOpen()) {
+        closeProjects({ homePath: pagePath(lang), jumpTo: () => sectionTop(href) });
         return;
       }
-      const target = document.getElementById(href.slice(1));
-      if (target) {
-        if (lenis) lenis.scrollTo(target, INERTIAL_SCROLL_TO);
-        else target.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
+      goToSection(href);
     }, delay);
+  };
+
+  // Where a section link lands (same spots as goToSection), for jumping there directly.
+  const sectionTop = (href) => {
+    if (!href || href === "#" || href === "#hero" || href === "#top") return 0;
+    if (href === "#contact-form" || href === "#contact" || href === "#contact-screen") return contactScreenScrollY();
+    if (href === "#services-intro" || href === "#services" || href === "#services-heading") return servicesIntroScrollY();
+    return document.getElementById(href.slice(1));
+  };
+
+  const goToSection = (href) => {
+    if (!href || href === "#" || href === "#hero" || href === "#top") {
+      if (lenis) lenis.scrollTo(0, INERTIAL_SCROLL_TO);
+      else window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    if (href === "#contact-form" || href === "#contact" || href === "#contact-screen") {
+      const top = contactScreenScrollY();
+      if (lenis) lenis.scrollTo(top, INERTIAL_SCROLL_TO);
+      else window.scrollTo({ top, behavior: "smooth" });
+      return;
+    }
+    const servicesIntro = href === "#services-intro" || href === "#services" || href === "#services-heading";
+    if (servicesIntro) {
+      const top = servicesIntroScrollY();
+      if (lenis) lenis.scrollTo(top, INERTIAL_SCROLL_TO);
+      else window.scrollTo({ top, behavior: "smooth" });
+      return;
+    }
+    const target = document.getElementById(href.slice(1));
+    if (target) {
+      if (lenis) lenis.scrollTo(target, INERTIAL_SCROLL_TO);
+      else target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   };
 
   const drawerChrome =

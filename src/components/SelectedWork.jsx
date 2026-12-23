@@ -2,6 +2,9 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useInView, useReducedMotion } from "framer-motion";
 import { useI18n } from "../i18n/I18nContext";
 import { PROJECTS, PROJECT_COUNT } from "../data/projects";
+import { pagePath } from "../i18n/config";
+import { isModifiedClick } from "../utils/pageTransition";
+import { openProjects } from "../utils/projectsOverlay";
 import { isMobileViewport, snapTransformPx } from "../utils/mobileViewport";
 import { pageTop } from "../utils/pageGeometry";
 import { stableViewportHeight } from "../utils/stableViewport";
@@ -146,15 +149,22 @@ function FocusLine({ plan, lineIndex, active, reduced }) {
   );
 }
 
-function ProjectPanel({ project, title, description, index, dir }) {
+/** One project of the reel; opens the archive with this project's live preview. */
+function ProjectPanel({ project, title, description, index, dir, href }) {
   const hasImage = Boolean(project.image);
 
   return (
-    <article
-      className="selected-work__panel selected-work__panel--project"
+    <a
+      className="selected-work__panel selected-work__panel--project selected-work__panel--link"
+      href={href}
       aria-label={title}
       data-project-index={index}
       dir={dir}
+      onClick={(event) => {
+        if (isModifiedClick(event)) return;
+        event.preventDefault();
+        openProjects(href);
+      }}
     >
       <div className="selected-work__frame">
         {hasImage ? (
@@ -181,7 +191,28 @@ function ProjectPanel({ project, title, description, index, dir }) {
         <h3 className="selected-work__title">{title}</h3>
         <p className="selected-work__desc">{description}</p>
       </div>
-    </article>
+    </a>
+  );
+}
+
+/** Last stop of the reel: a quiet white card that opens the /projects archive. */
+function ViewAllPanel({ href, label, dir }) {
+  return (
+    <a
+      className="selected-work__panel selected-work__panel--project selected-work__panel--all"
+      href={href}
+      dir={dir}
+      onClick={(event) => {
+        if (isModifiedClick(event)) return;
+        event.preventDefault();
+        openProjects(href);
+      }}
+    >
+      <div className="selected-work__frame selected-work__frame--all">
+        <span className="selected-work__all-label">{label}</span>
+      </div>
+      <div className="selected-work__meta" aria-hidden="true" />
+    </a>
   );
 }
 
@@ -584,8 +615,14 @@ export default function SelectedWork() {
                 description={t(`work.projects.${project.id}.description`)}
                 index={index}
                 dir={dir}
+                href={`${pagePath(lang, "projects")}?project=${project.project}`}
               />
             ))}
+            <ViewAllPanel
+              href={pagePath(lang, "projects")}
+              label={t("work.viewAll")}
+              dir={dir}
+            />
           </div>
         </div>
       </div>

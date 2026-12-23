@@ -1,17 +1,19 @@
 ---
 name: yo-site-scroll-motion
 description: >-
-  Implements yo-site scroll and motion patterns with native scroll and Framer Motion.
+  Implements yo-site scroll and motion patterns: Lenis inertial scroll, Framer Motion reveals,
+  and GSAP (+ ScrollTrigger) for timelines and scroll-driven sequences.
   Use when adding sections, scroll animations, viewport reveals, parallax, ticker marquees,
-  or fixed cinematic backgrounds. Do NOT use Lenis, GSAP, or ScrollTrigger unless explicitly requested.
+  or fixed cinematic backgrounds. For GSAP code follow the gsap-* skills in .claude/skills.
 ---
 
 # Yo-Site Scroll Motion
 
 ## Stack
 
-- **Scroll**: native browser scroll (no Lenis, no GSAP, no scroll-jacking)
-- **Animation**: Framer Motion (`framer-motion`)
+- **Scroll**: Lenis inertial scroll on the home page (`InertialScroll.jsx`, `utils/inertialScroll.js`); native scroll on sub-pages (`/projects`, `/privacy-policy`)
+- **Reveals**: Framer Motion (`framer-motion`) for simple viewport reveals
+- **Timelines & sequences**: GSAP 3 (`gsap`, `gsap/ScrollTrigger`) for the menu, hero, and the `/projects` rain. In React use `gsap.context()` scoped to a ref and `ctx.revert()` on cleanup (see `.claude/skills/gsap-react`)
 - **Layout**: fixed background layer + scrolling content in `<main className="relative z-10">`
 - **Root**: `overflow-x-hidden` on app wrapper
 
@@ -122,7 +124,8 @@ window.scrollTo({ top: 0, behavior: "smooth" });
 
 ## Anti-patterns
 
-- Do NOT add Lenis, GSAP ScrollTrigger, or Locomotive Scroll
+- Do NOT add another scroll library (Locomotive, ScrollSmoother) next to Lenis
+- Do NOT create GSAP tweens or ScrollTriggers without a scoped `gsap.context()` and cleanup
 - Do NOT use `useScroll` for standard section reveals — use `whileInView`
 - Do NOT omit `once: true` on viewport animations
 - Do NOT enable scroll-linked parallax on mobile
