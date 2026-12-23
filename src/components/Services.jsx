@@ -450,102 +450,53 @@ function buildDesktopSequence(root, viewport, leftTrack, rightTrack, headlineVis
 function buildStackedSequence(root, viewport, stack, headlineVisual, headlineReveal, flowerImg) {
   if (!stack) return undefined;
 
+  // Phone: no scrubbed transforms at all. The headline frame is a plain CSS
+  // sticky screen and the cards are ordinary content that scrolls over it with
+  // the finger, so the browser moves both on the compositor thread and neither
+  // can judder. The headline never moves: once the last card has passed, the
+  // magnolia scrolls up over it (see the phone block in services.css).
+  const section = root.parentElement || root;
+
   const layout = () => {
-    syncServicesPinHeight(root, viewport, {
-      isMobile: true,
-      leftTrack: stack,
-      rightTrack: stack,
-    });
+    const vh = stableViewportHeight();
+    const screen = viewport.offsetHeight || vh;
+    // Same beat as before: the headline holds alone for a moment after the
+    // project sheet lifts, then the first card enters from just below the screen.
+    const lead = servicesStartOffset(root) - Math.round(vh * 0.1);
+    stack.style.marginTop = `${-screen}px`;
+    stack.style.paddingTop = `${Math.round(lead + vh + 8)}px`;
+    stack.style.paddingBottom = `${Math.round(vh * MOBILE_STACK_GAP)}px`;
+
+    const anchor = section.querySelector(".services-intro-anchor");
+    if (anchor) {
+      anchor.style.top = `${Math.round(servicesIntroScrollY() - pageTop(section))}px`;
+    }
+    if (headlineVisual) gsap.set(headlineVisual, { y: 0, force3D: true });
+    if (headlineReveal) gsap.set(headlineReveal, { height: "auto" });
+    sizeFlower(flowerImg, viewport);
   };
 
+  root.style.removeProperty("height");
   layout();
-  // Phone: the headline stays put at the foot of the black screen, already
-  // there behind the lifting projects sheet. The cards then rise over it.
-  const vhNow = () => stableViewportHeight();
-  const stackFrom = () => Math.round(vhNow() + 8);
-  // Stop once the last card has risen to the middle of the screen, so the
-  // magnolia follows right after instead of a screen of empty black.
-  const stackTo = () => Math.round(-(stack.scrollHeight - vhNow() * MOBILE_STACK_END));
-
-  gsap.set(stack, {
-    y: stackFrom(),
-    force3D: true,
-    autoAlpha: 0,
-  });
-
-  const isMobileLayout = () => (viewport.clientWidth || window.innerWidth) <= 767;
-
-  const tl = gsap.timeline({
-    defaults: { ease: "none", lazy: false },
-    scrollTrigger: {
-      trigger: root,
-      // Phone: a short beat after the sheet lifts, with the headline alone, then the cards.
-      start: () => `top+=${servicesStartOffset(root) - Math.round(stableViewportHeight() * 0.1)} top`,
-      end: "bottom bottom",
-      scrub: true,
-      invalidateOnRefresh: true,
-      fastScrollEnd: false,
-      onToggle: (self) => {
-        viewport.classList.toggle("is-pinned", self.isActive);
-        // Hidden only above the start; past the end the cards ride away with the screen.
-        gsap.set(stack, { autoAlpha: self.isActive || self.progress >= 1 ? 1 : 0 });
-      },
-      onRefresh: () => {
-        layout();
-        if (isMobileLayout()) {
-          if (headlineVisual) gsap.set(headlineVisual, { y: 0, force3D: true });
-          if (headlineReveal) gsap.set(headlineReveal, { height: "0.82em" });
-        }
-        sizeFlower(flowerImg, viewport);
-      },
-    },
-  });
-
-  tl.fromTo(
-    stack,
-    { y: stackFrom },
-    {
-      y: stackTo,
-      duration: SHEET_START * SEQ_SCALE,
-      modifiers: {
-        y: (value) => `${Math.round(parseFloat(value))}px`,
-      },
-    },
-    0,
-  );
-
-  const revealStart = SHEET_START * SEQ_SCALE;
-  const revealDuration = QUICK_REVEAL_FRACTION * SEQ_SCALE;
-
-  if (headlineVisual) gsap.set(headlineVisual, { y: 0, force3D: true });
-
-  if (headlineReveal && isMobileLayout()) {
-    gsap.set(headlineReveal, { height: "auto" });
-  }
-
-  tl.to({}, { duration: revealDuration }, revealStart);
-
-  sizeFlower(flowerImg, viewport);
-  // Phone: the headline is NOT lifted out. It stays put at the foot of the
-  // black screen and simply scrolls away with the page once the pin releases.
+  ScrollTrigger.addEventListener("refreshInit", layout);
 
   return () => {
-    viewport.classList.remove("is-pinned");
-    root.style.removeProperty("height");
+    ScrollTrigger.removeEventListener("refreshInit", layout);
+    stack.style.removeProperty("margin-top");
+    stack.style.removeProperty("padding-top");
+    stack.style.removeProperty("padding-bottom");
     clearFlower(flowerImg);
-    gsap.set([stack, headlineVisual, headlineReveal, flowerImg].filter(Boolean), {
+    gsap.set([headlineVisual, headlineReveal, flowerImg].filter(Boolean), {
       clearProps: "transform,x,y,rotation,opacity,visibility,height,--services-headline-exit-t",
     });
-    tl.scrollTrigger?.kill();
-    tl.kill();
   };
 }
 
 
 
 const SEQ_SCALE = 4.4;
-/** Phone: where the bottom of the last card stops, as a fraction of the screen height. */
-const MOBILE_STACK_END = 0.62;
+/** Phone: black space between the last card and the magnolia, as a fraction of the screen height. */
+const MOBILE_STACK_GAP = 0.24;
 
 const QUICK_REVEAL_FRACTION = 0.06;
 
@@ -873,16 +824,6 @@ export default function Services() {
 
               </div>
 
-              <div ref={stackRef} className="services-stack">
-
-                {SERVICE_CARDS.map((item) => (
-
-                  <ServiceCard key={item.key} item={item} t={t} />
-
-                ))}
-
-              </div>
-
             </>
 
           )}
@@ -900,6 +841,14 @@ export default function Services() {
           </ul>
 
         </div>
+        {/* Phone only: ordinary content that scrolls over the sticky headline frame. */}
+        {reduced ? null : (
+          <div ref={stackRef} className="services-stack">
+            {SERVICE_CARDS.map((item) => (
+              <ServiceCard key={item.key} item={item} t={t} />
+            ))}
+          </div>
+        )}
 
       </div>
 

@@ -264,3 +264,14 @@ html.yo-intro-active .scroll-rail {
     will-change: auto;
   }
 }
+
+/* The parked logo's WebGL context was dropped (phones do this under memory
+   pressure): show the still copy of the mark until it comes back, so the
+   header never loses its logo. */
+.yo-intro__canvas > div.is-gl-lost {
+  background: var(--yo-mark-still, none) center / 100% 100% no-repeat;
+}
+
+.yo-intro__canvas > div.is-gl-lost > canvas {
+  visibility: hidden;
+}

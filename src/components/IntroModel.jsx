@@ -260,6 +260,78 @@ function IntroRig({ playing, onReady, boundsApiRef }) {
   return <primitive object={root} />;
 }
 
+/**
+ * Parked in the nav, the mark no longer moves, so the canvas only draws when
+ * something changes (frameloop "demand"). It also keeps a still copy of the
+ * mark: phones (iOS above all) drop WebGL contexts under memory pressure, and
+ * without the copy the logo would blink out of the header until it came back.
+ */
+function ParkedGuard({ parked }) {
+  const { gl, scene, camera, invalidate } = useThree();
+
+  useEffect(() => {
+    if (!parked) return undefined;
+    const canvas = gl.domElement;
+    const box = canvas?.parentElement;
+    if (!canvas || !box) return undefined;
+    let snapTimer = 0;
+    let lost = false;
+
+    // A few redraws while the handoff settles (size, density, ink).
+    const kicks = [0, 120, 320, 700, 1400].map((ms) => window.setTimeout(() => invalidate(), ms));
+
+    const snapshot = () => {
+      if (lost) return;
+      try {
+        gl.render(scene, camera);
+        const url = canvas.toDataURL("image/png");
+        if (url && url.length > 500) box.style.setProperty("--yo-mark-still", `url("${url}")`);
+      } catch {
+        /* keep the previous copy */
+      }
+    };
+    const snapLater = () => {
+      window.clearTimeout(snapTimer);
+      snapTimer = window.setTimeout(snapshot, 1600);
+    };
+
+    const onLost = (event) => {
+      event.preventDefault(); // ask the browser to give the context back
+      lost = true;
+      box.classList.add("is-gl-lost");
+    };
+    const onRestored = () => {
+      lost = false;
+      invalidate();
+      window.setTimeout(() => {
+        invalidate();
+        requestAnimationFrame(() => box.classList.remove("is-gl-lost"));
+        snapLater();
+      }, 120);
+    };
+
+    canvas.addEventListener("webglcontextlost", onLost);
+    canvas.addEventListener("webglcontextrestored", onRestored);
+    const ro = new ResizeObserver(() => {
+      invalidate();
+      snapLater();
+    });
+    ro.observe(box);
+    snapLater();
+
+    return () => {
+      kicks.forEach((id) => window.clearTimeout(id));
+      window.clearTimeout(snapTimer);
+      ro.disconnect();
+      canvas.removeEventListener("webglcontextlost", onLost);
+      canvas.removeEventListener("webglcontextrestored", onRestored);
+      box.classList.remove("is-gl-lost");
+    };
+  }, [parked, gl, scene, camera, invalidate]);
+
+  return null;
+}
+
 class IntroErrorBoundary extends Component {
   constructor(props) {
     super(props);
@@ -317,7 +389,7 @@ export default function IntroModel({ playing, onReady, onError, boundsApiRef }) 
           failIfMajorPerformanceCaveat: false,
         }}
         flat
-        frameloop="always"
+        frameloop={parked ? "demand" : "always"}
         style={{ pointerEvents: "none", display: "block", background: "transparent" }}
         onCreated={({ gl, camera, size }) => {
           try {
@@ -330,6 +402,7 @@ export default function IntroModel({ playing, onReady, onError, boundsApiRef }) 
       >
         <FitCamera />
         <ParkedZoom />
+        <ParkedGuard parked={parked} />
         <Suspense fallback={null}>
           <IntroRig
             playing={playing}

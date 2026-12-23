@@ -33,9 +33,66 @@ function mulberry32(seed) {
   };
 }
 
+function shuffleInPlace(list, rand) {
+  for (let i = list.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rand() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+}
+
+/**
+ * Phones: a real rain. Two lanes (left / right) that alternate, cards of random
+ * widths, each one running off its own edge of the screen (cropped), so two or
+ * three projects share the screen at once. A card's inner edge never crosses
+ * the middle, so neighbours in the two lanes never overlap.
+ */
+function buildPhoneField(vw, vh, rand) {
+  const caption = 36;
+  const middleGap = 10;
+  // Every project twice, so the lanes alternate cleanly all the way round the loop.
+  const order = [];
+  for (let pass = 0; pass < 2; pass += 1) {
+    const ids = shuffleInPlace(ALL_PROJECTS.map((_, i) => i), rand);
+    if (order.length && order[order.length - 1] === ids[0]) ids.push(ids.shift());
+    order.push(...ids);
+  }
+  const cards = order.map((index, i) => {
+    const project = ALL_PROJECTS[index];
+    const shape = SIZE_SHAPE[project.size] ?? SIZE_SHAPE.small;
+    const w = vw * (0.46 + rand() * 0.22); // 46%–68% of the screen
+    const imgH = w * shape.ratio;
+    const lane = i % 2;
+    const maxInner = vw / 2 - middleGap / 2;
+    const bleed = Math.max(0, w - maxInner) + rand() * w * 0.14;
+    const x = lane === 0 ? -bleed : vw - w + bleed;
+    return { project, w, imgH, h: imgH + caption, x, col: lane, key: `${project.id}-${i}` };
+  });
+  const hMax = Math.max(...cards.map((card) => card.h));
+  // ~3 cards per screen; cards of the same lane (two steps apart) never touch,
+  // even with the small random offset below.
+  const step = Math.max((vh + hMax) / 3.2, (hMax + 28) / 1.7);
+  cards.forEach((card, i) => {
+    card.p0 = i * step + (rand() - 0.5) * step * 0.25;
+  });
+  const loop = cards.length * step;
+  const extra = loop - vh;
+  markCrops(cards, vw);
+  return { cards, loop, extra, vw, vh };
+}
+
+/** How much of each card runs off the left / right edge, so its caption and badge stay in view. */
+function markCrops(cards, vw) {
+  cards.forEach((card) => {
+    card.clipL = Math.max(0, Math.round(-card.x));
+    card.clipR = Math.max(0, Math.round(card.x + card.w - vw));
+  });
+}
+
 function buildField(vw, vh) {
   const rand = mulberry32(0x5eed);
   const phone = vw < 640;
+  if (phone) return buildPhoneField(vw, vh, rand);
   const cols = phone ? 1 : vw < 1024 ? 2 : 3;
   const pad = phone ? 16 : Math.max(28, vw * 0.04);
   const gap = phone ? 0 : Math.max(24, vw * 0.035);
@@ -99,6 +156,7 @@ function buildField(vw, vh) {
 
   const loop = cards.length * step;
   const extra = loop - vh;
+  markCrops(cards, vw);
   return { cards, loop, extra, vw, vh };
 }
 
@@ -358,7 +416,12 @@ function RainCard({ card, t, onOpen }) {
           open();
         }
       }}
-      style={{ width: `${card.w}px`, transform: `translate3d(${card.x}px, -200vh, 0)` }}
+      style={{
+        width: `${card.w}px`,
+        transform: `translate3d(${card.x}px, -200vh, 0)`,
+        "--clip-l": `${card.clipL || 0}px`,
+        "--clip-r": `${card.clipR || 0}px`,
+      }}
     >
       <figure className="pr-card__inner">
         <div className="pr-card__frame" style={{ height: `${card.imgH}px` }}>
@@ -533,14 +596,38 @@ function ProjectPanel({ project, onClose }) {
     const el = ref.current;
     if (!el) return undefined;
     const place = () => {
-      const header = document.querySelector(".yo-sticky-chrome .yo-nav") ?? document.querySelector(".yo-sticky-chrome");
+      const chrome = document.querySelector(".yo-sticky-chrome");
+      const header = chrome?.querySelector(".yo-nav") ?? chrome;
       const rect = header?.getBoundingClientRect();
-      const bottom = rect && rect.bottom > 0 && rect.bottom < window.innerHeight / 3 ? rect.bottom : 64;
+      let bottom = rect ? rect.bottom : 0;
+      // Measure where the header rests, not where it is mid-slide, so the card
+      // (and its close button) can never end up underneath it.
+      try {
+        const transform = chrome ? getComputedStyle(chrome).transform : "none";
+        if (transform && transform !== "none") bottom -= new DOMMatrixReadOnly(transform).m42;
+      } catch {
+        /* keep the measured value */
+      }
+      if (!(bottom > 0 && bottom < window.innerHeight / 3)) bottom = 64;
       el.style.setProperty("--pp-top", `${Math.round(bottom + (window.innerWidth < 761 ? 6 : 14))}px`);
     };
     place();
+    // The header can still be settling while the panel opens: follow it briefly.
+    let frames = 0;
+    let raf = 0;
+    const follow = () => {
+      place();
+      frames += 1;
+      if (frames < 45) raf = requestAnimationFrame(follow);
+    };
+    raf = requestAnimationFrame(follow);
     window.addEventListener("resize", place);
-    return () => window.removeEventListener("resize", place);
+    window.addEventListener("yo:header-show", place);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", place);
+      window.removeEventListener("yo:header-show", place);
+    };
   }, []);
 
   useLayoutEffect(() => {
@@ -589,76 +676,80 @@ function ProjectPanel({ project, onClose }) {
             <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
           </svg>
         </button>
-        {live && external ? (
-          <ExternalPreview project={project} title={title} />
-        ) : live ? (
-          <LivePreview project={project} title={title} />
-        ) : (
-          <div className="pp-panel__media">
-            <img src={project.image} alt={title} />
-          </div>
-        )}
-        <div className="pp-panel__body">
-          <p className="pp-panel__eyebrow">
-            {project.style ? <span>{t(`projectsPage.styles.${project.style}`)}</span> : null}
-            <span>{t(`projectsPage.cat.${project.category}`)}</span>
-            <span dir="ltr">{project.year}</span>
-          </p>
-          <h2 id="pp-panel-title" className="pp-panel__title">{title}</h2>
-          {item.tagline ? <p className="pp-panel__tagline">{item.tagline}</p> : null}
-          {live ? <p className="pp-panel__hint">{t(external ? "projectsPage.detail.externalHint" : "projectsPage.detail.scrollHint")}</p> : null}
-          {description ? <p className="pp-panel__desc">{description}</p> : null}
-          {highlights.length ? (
-            <div className="pp-panel__built">
-              <h3>{t("projectsPage.detail.built")}</h3>
-              <ul>
-                {highlights.map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
+        {/* Phone: this box scrolls, the preview stays put and the details sheet
+            slides up over it. Desktop: display: contents, the card's grid is unchanged. */}
+        <div className="pp-panel__scroller">
           {live && external ? (
-            <div className="pp-panel__actions">
-              <a className="pp-panel__visit" href={project.href} target="_blank" rel="noopener">
-                {t("projectsPage.detail.visitSite")}
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
-                  <path d="M7 17L17 7M17 7H8.5M17 7V15.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </a>
-            </div>
+            <ExternalPreview project={project} title={title} />
           ) : live ? (
-            <div className="pp-panel__actions">
-              <a
-                className="pp-panel__visit"
-                href={project.href}
-                onClick={(event) => {
-                  if (isModifiedClick(event)) return;
-                  event.preventDefault();
-                  setFull(true);
-                }}
-              >
-                {t("projectsPage.detail.visit")}
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
-                  <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </a>
-              <a
-                className="pp-panel__newtab"
-                href={project.href}
-                target="_blank"
-                rel="noopener"
-                aria-label={t("projectsPage.detail.newTab")}
-                title={t("projectsPage.detail.newTab")}
-              >
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
-                  <path d="M7 17L17 7M17 7H8.5M17 7V15.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </a>
-            </div>
+            <LivePreview project={project} title={title} />
           ) : (
-            <p className="pp-panel__soon">{t("projectsPage.detail.soon")}</p>
+            <div className="pp-panel__media">
+              <img src={project.image} alt={title} />
+            </div>
           )}
+          <div className="pp-panel__body">
+            <p className="pp-panel__eyebrow">
+              {project.style ? <span>{t(`projectsPage.styles.${project.style}`)}</span> : null}
+              <span>{t(`projectsPage.cat.${project.category}`)}</span>
+              <span dir="ltr">{project.year}</span>
+            </p>
+            <h2 id="pp-panel-title" className="pp-panel__title">{title}</h2>
+            {item.tagline ? <p className="pp-panel__tagline">{item.tagline}</p> : null}
+            {live ? <p className="pp-panel__hint">{t(external ? "projectsPage.detail.externalHint" : "projectsPage.detail.scrollHint")}</p> : null}
+            {description ? <p className="pp-panel__desc">{description}</p> : null}
+            {highlights.length ? (
+              <div className="pp-panel__built">
+                <h3>{t("projectsPage.detail.built")}</h3>
+                <ul>
+                  {highlights.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            {live && external ? (
+              <div className="pp-panel__actions">
+                <a className="pp-panel__visit" href={project.href} target="_blank" rel="noopener">
+                  {t("projectsPage.detail.visitSite")}
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+                    <path d="M7 17L17 7M17 7H8.5M17 7V15.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </a>
+              </div>
+            ) : live ? (
+              <div className="pp-panel__actions">
+                <a
+                  className="pp-panel__visit"
+                  href={project.href}
+                  onClick={(event) => {
+                    if (isModifiedClick(event)) return;
+                    event.preventDefault();
+                    setFull(true);
+                  }}
+                >
+                  {t("projectsPage.detail.visit")}
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+                    <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </a>
+                <a
+                  className="pp-panel__newtab"
+                  href={project.href}
+                  target="_blank"
+                  rel="noopener"
+                  aria-label={t("projectsPage.detail.newTab")}
+                  title={t("projectsPage.detail.newTab")}
+                >
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+                    <path d="M7 17L17 7M17 7H8.5M17 7V15.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </a>
+              </div>
+            ) : (
+              <p className="pp-panel__soon">{t("projectsPage.detail.soon")}</p>
+            )}
+          </div>
         </div>
       </article>
     </div>

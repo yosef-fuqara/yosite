@@ -117,7 +117,10 @@ html.yo-projects-open .yo-hero__aside {
   transform: scale(1.05);
 }
 
+/* A card running off the screen edge keeps its title and badges in the visible part. */
 .pr-card__meta {
+  padding-left: var(--clip-l, 0px);
+  padding-right: var(--clip-r, 0px);
   display: flex;
   flex-direction: column;
   gap: 0.1rem;
@@ -190,6 +193,8 @@ html.yo-projects-open .yo-hero__aside {
   position: absolute;
   top: 10px;
   inset-inline-start: 10px;
+  margin-left: var(--clip-l, 0px);
+  margin-right: var(--clip-r, 0px);
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -473,8 +478,7 @@ html[lang="ar"] .pp-panel__title {
   border-radius: 1rem;
 }
 
-.pp-panel.is-full .pp-panel__body,
-.pp-panel.is-full .pp-panel__close {
+.pp-panel.is-full .pp-panel__body {
   display: none;
 }
 
@@ -723,6 +727,137 @@ html[lang="ar"] .pp-panel__title {
 
   .pp-panel--live .pp-panel__close {
     top: 6px;
+    width: 2.3rem;
+    height: 2.3rem;
+  }
+}
+
+/* ── Close button: top left, always ───────────────────── */
+/* Physically top left in every language and every state (full screen too),
+   on its own layer above the live preview, so the framed site can never
+   paint over it. */
+.pp-panel__close {
+  left: 14px;
+  right: auto;
+  z-index: 10;
+  transform: translateZ(0);
+}
+
+.pp-panel__close:hover,
+.pp-panel__close:focus-visible {
+  transform: translateZ(0) rotate(90deg);
+}
+
+/* The preview is its own stacking context, under the close button. */
+.pp-live,
+.pp-panel__media {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+}
+
+/* Desktop, left-to-right: the button sits over the preview's bar, so the
+   window dots move over to make room. */
+.pp-panel--live[dir="ltr"] .pp-panel__close,
+.pp-panel.is-full .pp-panel__close {
+  top: 7px;
+  left: 10px;
+  width: 2.3rem;
+  height: 2.3rem;
+}
+
+.pp-panel--live[dir="ltr"] .pp-live__bar,
+.pp-panel.is-full .pp-live__bar {
+  padding-left: 3.6rem;
+}
+
+/* Full screen: "Back to details" moves to the other corner. */
+.pp-panel__unfull {
+  inset-inline-end: auto;
+  right: 0.75rem;
+  left: auto;
+}
+
+/* The wrapper around preview + details is invisible to the card's grid. */
+.pp-panel__scroller {
+  display: contents;
+}
+
+/* ── Phone: the details are a sheet that slides up over the preview ── */
+@media (max-width: 760px) {
+  .pp-panel--live .pp-panel__card {
+    display: block;
+  }
+
+  .pp-panel--live .pp-panel__scroller {
+    display: block;
+    height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .pp-panel--live .pp-panel__scroller::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* The preview stays where it is while the sheet moves. */
+  .pp-panel--live .pp-live {
+    position: sticky;
+    top: 0;
+    height: 62%;
+  }
+
+  /* The sheet: scrolling it carries the text up over the site preview. It can
+     rise until only the preview's address bar is left above it. */
+  .pp-panel--live .pp-panel__body {
+    position: relative;
+    z-index: 1;
+    min-height: calc(100% - 3rem);
+    overflow: visible;
+    padding-top: 1.7rem;
+    border-radius: 1.3rem 1.3rem 0 0;
+    background: #ffffff;
+    box-shadow: 0 -14px 34px -20px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Grab handle, so it reads as something that slides. */
+  .pp-panel--live .pp-panel__body::before {
+    content: "";
+    position: absolute;
+    top: 0.6rem;
+    left: 50%;
+    width: 2.6rem;
+    height: 0.28rem;
+    margin-left: -1.3rem;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.16);
+  }
+
+  .pp-panel--live .pp-panel__actions {
+    margin-top: 0.4rem;
+  }
+
+  /* Full screen: just the preview. */
+  .pp-panel--live.is-full .pp-panel__scroller {
+    overflow: hidden;
+  }
+
+  .pp-panel--live.is-full .pp-live {
+    position: relative;
+    height: 100%;
+  }
+
+  .pp-panel.is-full .pp-live__url {
+    visibility: hidden;
+  }
+
+  .pp-panel--live .pp-panel__close,
+  .pp-panel.is-full .pp-panel__close {
+    top: 6px;
+    left: 10px;
     width: 2.3rem;
     height: 2.3rem;
   }

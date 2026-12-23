@@ -912,3 +912,30 @@ html[lang="ar"] .services-card__title {
     font-size: 0.85rem;
   }
 }
+
+/* Phone: native scroll, no per-frame JavaScript.
+   The pin box goes away, so the sticky headline frame is held by the whole
+   section. The cards are ordinary content laid over that frame (their top
+   offset is set once in Services.jsx), and the magnolia is opaque and above
+   it, so after the last card it rises over the headline instead of the
+   headline lifting off. Everything moves 1:1 with the finger, on the
+   compositor, so nothing can judder. */
+@media (max-width: 767px) {
+  .services-scroll:not(.is-static) .services-pin {
+    display: contents;
+  }
+
+  .services-scroll:not(.is-static) .services-stack {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    z-index: 3;
+    transform: none;
+  }
+
+  .services-scroll:not(.is-static) .services-magnolia {
+    z-index: 4;
+    background: var(--services-sheet);
+  }
+}
