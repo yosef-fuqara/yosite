@@ -449,127 +449,29 @@ function RainCard({ card, t, onOpen }) {
   );
 }
 
-const PREVIEW_DESKTOP_WIDTH = 1280;
-
 /**
- * The project's real site, live and scrollable inside the panel. On wide
- * screens it renders at desktop width and is scaled down to fit; on phones it
- * renders at the phone's own width.
+ * The project's main picture. The site itself opens in a new tab from the
+ * button under the details; nothing is framed or scrolled inside the panel.
  */
-function LivePreview({ project, title }) {
-  const { t } = useI18n();
-  const boxRef = useRef(null);
-  const frameRef = useRef(null);
-  const [loaded, setLoaded] = useState(false);
-  const [failed, setFailed] = useState(false);
-
-  // If the server answered with this site's own app instead of the project
-  // (e.g. a dev server started before the project was added), never show
-  // YoSite inside the frame: keep the project's picture instead.
-  const onLoad = () => {
-    let doc;
-    try {
-      doc = frameRef.current?.contentDocument ?? null;
-    } catch {
-      doc = null;
-    }
-    if (doc && (doc.getElementById("root") || !doc.body?.childElementCount)) {
-      setFailed(true);
-      if (import.meta.env.DEV) {
-        console.warn(`[projects] ${project.href} did not load. Restart "npm run dev" so the project sites are served.`);
-      }
-      return;
-    }
-    setLoaded(true);
-  };
-
-  useLayoutEffect(() => {
-    const box = boxRef.current;
-    const frame = frameRef.current;
-    if (!box || !frame) return undefined;
-    const fit = () => {
-      const w = box.clientWidth;
-      const h = box.clientHeight;
-      if (w < 560) {
-        frame.style.width = "100%";
-        frame.style.height = "100%";
-        frame.style.transform = "none";
-        return;
-      }
-      const scale = Math.min(1, w / PREVIEW_DESKTOP_WIDTH);
-      frame.style.width = `${w / scale}px`; // wider than the desktop width: fill it
-      frame.style.height = `${h / scale}px`;
-      frame.style.transform = `scale(${scale})`;
-    };
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(box);
-    return () => ro.disconnect();
-  }, []);
-
+function ProjectPreview({ project, title }) {
   return (
-    <div className="pp-live" dir="ltr">
-      <div className="pp-live__bar" aria-hidden="true">
-        <span className="pp-live__dots"><i /><i /><i /></span>
-        <span className="pp-live__url">yositeweb.com{project.href}</span>
-      </div>
-      <div ref={boxRef} className={`pp-live__screen${loaded ? " is-loaded" : ""}`}>
-        <img className="pp-live__poster" src={project.preview || project.image} alt="" />
-        {failed ? (
-          <a className="pp-live__fallback" href={project.href}>
-            {t("projectsPage.detail.visit")}
-          </a>
-        ) : (
-          <iframe
-            ref={frameRef}
-            className="pp-live__frame"
-            src={project.href}
-            title={title}
-            onLoad={onLoad}
-          />
-        )}
+    <div className={`pp-live${project.external ? " pp-live--external" : ""}`} dir="ltr">
+      <div className="pp-live__screen">
+        <img className="pp-live__poster" src={project.preview || project.image} alt={title} />
       </div>
     </div>
   );
 }
 
-/**
- * A real client site on its own domain. Its security headers forbid framing, so
- * the panel shows a picture of it and the whole frame opens the live site.
- */
-function ExternalPreview({ project, title }) {
-  const { t } = useI18n();
-  const host = new URL(project.href).host;
-  return (
-    <div className="pp-live pp-live--external" dir="ltr">
-      <div className="pp-live__bar" aria-hidden="true">
-        <span className="pp-live__dots"><i /><i /><i /></span>
-        <span className="pp-live__url">{host}</span>
-      </div>
-      <a className="pp-live__screen pp-live__screen--link" href={project.href} target="_blank" rel="noopener" aria-label={`${title} — ${t("projectsPage.detail.visitSite")}`}>
-        <img className="pp-live__poster" src={project.preview || project.image} alt="" />
-        <span className="pp-live__go">
-          {t("projectsPage.detail.visitSite")}
-          <span aria-hidden="true"> ↗</span>
-        </span>
-      </a>
-    </div>
-  );
-}
-
-/** Details of one project; live projects open their real site right inside. */
+/** Details of one project, with a button that opens its site in a new tab. */
 function ProjectPanel({ project, onClose }) {
   const { t, tm, dir } = useI18n();
   const ref = useRef(null);
   const closeRef = useRef(null);
   const closingRef = useRef(false);
-  // "Open full screen" grows the live preview to fill the panel in place, so the
-  // visitor never leaves the page (and comes back to the exact same spot).
-  const [full, setFull] = useState(false);
   const item = tm(`projectsPage.items.${project.id}`) || {};
   const title = titleOf(project, t);
   const live = Boolean(project.href);
-  const external = Boolean(project.external);
   const description =
     item.description ?? (project.workKey ? t(`work.projects.${project.workKey}.description`) : null);
   const highlights = Array.isArray(item.highlights) ? item.highlights : [];
@@ -582,11 +484,6 @@ function ProjectPanel({ project, onClose }) {
       onClose();
       return;
     }
-    // Freeze the live preview first (its poster shows instead), so the card fades
-    // out as one still picture rather than a page re-laying itself out.
-    el.querySelectorAll(".pp-live__frame").forEach((frame) => {
-      frame.style.visibility = "hidden";
-    });
     gsap.to(el.querySelector(".pp-panel__card"), { y: 30, autoAlpha: 0, duration: 0.3, ease: "power2.in" });
     gsap.to(el.querySelector(".pp-panel__backdrop"), { autoAlpha: 0, duration: 0.35, onComplete: onClose });
   };
@@ -644,9 +541,7 @@ function ProjectPanel({ project, onClose }) {
 
   useEffect(() => {
     const onKey = (event) => {
-      if (event.key !== "Escape") return;
-      if (full) setFull(false);
-      else close();
+      if (event.key === "Escape") close();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -655,7 +550,7 @@ function ProjectPanel({ project, onClose }) {
   return (
     <div
       ref={ref}
-      className={`pp-panel${live ? " pp-panel--live" : ""}${full ? " is-full" : ""}`}
+      className={`pp-panel${live ? " pp-panel--live" : ""}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="pp-panel-title"
@@ -663,14 +558,6 @@ function ProjectPanel({ project, onClose }) {
     >
       <button type="button" className="pp-panel__backdrop" aria-label={t("projectsPage.detail.close")} onClick={close} />
       <article className="pp-panel__card">
-        {full ? (
-          <button type="button" className="pp-panel__unfull" onClick={() => setFull(false)}>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
-              <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            {t("projectsPage.detail.exitFull")}
-          </button>
-        ) : null}
         <button ref={closeRef} type="button" className="pp-panel__close" aria-label={t("projectsPage.detail.close")} onClick={close}>
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
             <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -679,10 +566,8 @@ function ProjectPanel({ project, onClose }) {
         {/* Phone: this box scrolls, the preview stays put and the details sheet
             slides up over it. Desktop: display: contents, the card's grid is unchanged. */}
         <div className="pp-panel__scroller">
-          {live && external ? (
-            <ExternalPreview project={project} title={title} />
-          ) : live ? (
-            <LivePreview project={project} title={title} />
+          {live ? (
+            <ProjectPreview project={project} title={title} />
           ) : (
             <div className="pp-panel__media">
               <img src={project.image} alt={title} />
@@ -696,7 +581,6 @@ function ProjectPanel({ project, onClose }) {
             </p>
             <h2 id="pp-panel-title" className="pp-panel__title">{title}</h2>
             {item.tagline ? <p className="pp-panel__tagline">{item.tagline}</p> : null}
-            {live ? <p className="pp-panel__hint">{t(external ? "projectsPage.detail.externalHint" : "projectsPage.detail.scrollHint")}</p> : null}
             {description ? <p className="pp-panel__desc">{description}</p> : null}
             {highlights.length ? (
               <div className="pp-panel__built">
@@ -708,39 +592,15 @@ function ProjectPanel({ project, onClose }) {
                 </ul>
               </div>
             ) : null}
-            {live && external ? (
+            {live ? (
               <div className="pp-panel__actions">
-                <a className="pp-panel__visit" href={project.href} target="_blank" rel="noopener">
-                  {t("projectsPage.detail.visitSite")}
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
-                    <path d="M7 17L17 7M17 7H8.5M17 7V15.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </a>
-              </div>
-            ) : live ? (
-              <div className="pp-panel__actions">
-                <a
-                  className="pp-panel__visit"
-                  href={project.href}
-                  onClick={(event) => {
-                    if (isModifiedClick(event)) return;
-                    event.preventDefault();
-                    setFull(true);
-                  }}
-                >
-                  {t("projectsPage.detail.visit")}
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
-                    <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </a>
                 <a
                   className="pp-panel__newtab"
                   href={project.href}
                   target="_blank"
                   rel="noopener"
-                  aria-label={t("projectsPage.detail.newTab")}
-                  title={t("projectsPage.detail.newTab")}
                 >
+                  {t("projectsPage.detail.newTab")}
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
                     <path d="M7 17L17 7M17 7H8.5M17 7V15.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>

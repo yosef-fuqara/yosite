@@ -461,95 +461,12 @@ html[lang="ar"] .pp-panel__title {
   align-self: stretch;
 }
 
-/* "Open full screen": the live preview fills the panel, the details step aside. */
-.pp-panel.is-full {
-  padding-left: clamp(0.5rem, 1.2vw, 1rem);
-  padding-right: clamp(0.5rem, 1.2vw, 1rem);
-  padding-bottom: clamp(0.5rem, 1.2vw, 1rem);
-}
-
-.pp-panel.is-full .pp-panel__card {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
-  width: 100%;
-  height: 100%;
-  align-self: stretch;
-  transform: none !important;
-  border-radius: 1rem;
-}
-
-.pp-panel.is-full .pp-panel__body {
-  display: none;
-}
-
-.pp-panel__unfull {
-  position: absolute;
-  z-index: 3;
-  top: 0.55rem;
-  inset-inline-end: 0.75rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.55rem 0.95rem;
-  border: 0;
-  border-radius: 999px;
-  background: #000000;
-  color: #ffffff;
-  font: 600 0.8125rem/1 var(--pr-sans);
-  cursor: pointer;
-}
-
 .pp-live {
   touch-action: auto;
   display: flex;
   flex-direction: column;
   min-height: 0;
   background: #e9e9e9;
-}
-
-.pp-live__bar {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 0.9rem;
-  padding: 0.65rem 0.9rem;
-  background: #f3f3f3;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-}
-
-.pp-live__dots {
-  display: flex;
-  gap: 0.35rem;
-}
-
-.pp-live__dots i {
-  width: 0.62rem;
-  height: 0.62rem;
-  border-radius: 50%;
-  background: #ff5f57;
-}
-
-.pp-live__dots i:nth-child(2) {
-  background: #febc2e;
-}
-
-.pp-live__dots i:nth-child(3) {
-  background: #28c840;
-}
-
-.pp-live__url {
-  flex: 1;
-  max-width: 26rem;
-  margin: 0 auto;
-  padding: 0.3rem 0.8rem;
-  border-radius: 999px;
-  background: #ffffff;
-  color: rgba(0, 0, 0, 0.55);
-  font-size: 0.72rem;
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .pp-live__screen {
@@ -569,87 +486,13 @@ html[lang="ar"] .pp-panel__title {
   transition: opacity 0.5s ease;
 }
 
-.pp-live__frame {
-  position: absolute;
-  top: 0;
-  left: 0;
-  border: 0;
-  transform-origin: 0 0;
-  background: transparent;
-  opacity: 0;
-  transition: opacity 0.6s ease;
-}
-
-.pp-live__fallback {
-  position: absolute;
-  left: 50%;
-  bottom: 1.2rem;
-  transform: translateX(-50%);
-  padding: 0.8rem 1.2rem;
-  border-radius: 999px;
-  background: #000000;
-  color: #ffffff;
-  font-size: 0.8rem;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-/* A real client site on its own domain: the picture opens it in a new tab. */
-.pp-live__screen--link {
-  display: block;
-  cursor: pointer;
-}
-
-.pp-live__screen--link .pp-live__poster {
+/* The live-site screenshot of a project on its own domain sits centred. */
+.pp-live--external .pp-live__poster {
   object-position: 50% 0%;
-  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.pp-live__screen--link:hover .pp-live__poster {
-  transform: scale(1.03);
-}
-
-.pp-live__go {
-  position: absolute;
-  left: 50%;
-  bottom: 1.4rem;
-  transform: translateX(-50%);
-  padding: 0.85rem 1.35rem;
-  border-radius: 999px;
-  background: #000000;
-  color: #ffffff;
-  font-size: 0.82rem;
-  font-weight: 600;
-  white-space: nowrap;
-  box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.5);
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.pp-live__screen--link:hover .pp-live__go {
-  transform: translateX(-50%) translateY(-3px);
-}
-
-.pp-live__screen.is-loaded .pp-live__frame {
-  opacity: 1;
-}
-
-.pp-live__screen.is-loaded .pp-live__poster {
-  opacity: 0;
 }
 
 .pp-panel--live .pp-panel__body {
   padding: clamp(1.4rem, 2.4vw, 2.2rem);
-}
-
-.pp-panel__hint {
-  margin: 0;
-  padding: 0.6rem 0.8rem;
-  border-radius: 0.8rem;
-  background: #f4f4f4;
-  color: rgba(0, 0, 0, 0.6);
-  font-size: 0.8rem;
-  line-height: 1.45;
 }
 
 .pp-panel__actions {
@@ -664,13 +507,21 @@ html[lang="ar"] .pp-panel__title {
 }
 
 .pp-panel__newtab {
-  display: grid;
-  place-items: center;
-  width: 3.2rem;
-  flex: 0 0 auto;
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 1rem 1.4rem;
   border-radius: 999px;
-  border: 1px solid rgba(0, 0, 0, 0.16);
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  background: #ffffff;
   color: #000000;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
   transition:
     border-color 0.3s ease,
     background-color 0.3s ease;
@@ -717,14 +568,6 @@ html[lang="ar"] .pp-panel__title {
     height: 100%;
   }
 
-  .pp-live__bar {
-    padding: 0.5rem 3.4rem;
-  }
-
-  .pp-live__dots {
-    display: none;
-  }
-
   .pp-panel--live .pp-panel__close {
     top: 6px;
     width: 2.3rem;
@@ -733,9 +576,8 @@ html[lang="ar"] .pp-panel__title {
 }
 
 /* ── Close button: top left, always ───────────────────── */
-/* Physically top left in every language and every state (full screen too),
-   on its own layer above the live preview, so the framed site can never
-   paint over it. */
+/* Physically top left in every language, on its own layer above the
+   project picture. */
 .pp-panel__close {
   left: 14px;
   right: auto;
@@ -754,28 +596,6 @@ html[lang="ar"] .pp-panel__title {
   position: relative;
   z-index: 0;
   isolation: isolate;
-}
-
-/* Desktop, left-to-right: the button sits over the preview's bar, so the
-   window dots move over to make room. */
-.pp-panel--live[dir="ltr"] .pp-panel__close,
-.pp-panel.is-full .pp-panel__close {
-  top: 7px;
-  left: 10px;
-  width: 2.3rem;
-  height: 2.3rem;
-}
-
-.pp-panel--live[dir="ltr"] .pp-live__bar,
-.pp-panel.is-full .pp-live__bar {
-  padding-left: 3.6rem;
-}
-
-/* Full screen: "Back to details" moves to the other corner. */
-.pp-panel__unfull {
-  inset-inline-end: auto;
-  right: 0.75rem;
-  left: auto;
 }
 
 /* The wrapper around preview + details is invisible to the card's grid. */
@@ -810,8 +630,8 @@ html[lang="ar"] .pp-panel__title {
     height: 62%;
   }
 
-  /* The sheet: scrolling it carries the text up over the site preview. It can
-     rise until only the preview's address bar is left above it. */
+  /* The sheet: scrolling it carries the text up over the project picture.
+     It can rise until only a strip of the picture is left above it. */
   .pp-panel--live .pp-panel__body {
     position: relative;
     z-index: 1;
@@ -840,22 +660,7 @@ html[lang="ar"] .pp-panel__title {
     margin-top: 0.4rem;
   }
 
-  /* Full screen: just the preview. */
-  .pp-panel--live.is-full .pp-panel__scroller {
-    overflow: hidden;
-  }
-
-  .pp-panel--live.is-full .pp-live {
-    position: relative;
-    height: 100%;
-  }
-
-  .pp-panel.is-full .pp-live__url {
-    visibility: hidden;
-  }
-
-  .pp-panel--live .pp-panel__close,
-  .pp-panel.is-full .pp-panel__close {
+  .pp-panel--live .pp-panel__close {
     top: 6px;
     left: 10px;
     width: 2.3rem;
