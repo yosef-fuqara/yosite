@@ -564,6 +564,12 @@ html[lang="ru"] .selected-work__heading {
     pointer-events: none;
   }
 
+  /* The cards still showing on the lifting sheet stay tappable (e.g. "View all projects"). */
+  .selected-work.is-curtain.is-lift-hold .selected-work__panel--link,
+  .selected-work.is-curtain.is-lift-hold .selected-work__panel--all {
+    pointer-events: auto;
+  }
+
   .selected-work.is-curtain.is-lift-hold::before {
     content: "";
     display: block;

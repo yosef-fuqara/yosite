@@ -424,7 +424,7 @@ function LivePreview({ project, title }) {
         return;
       }
       const scale = Math.min(1, w / PREVIEW_DESKTOP_WIDTH);
-      frame.style.width = `${PREVIEW_DESKTOP_WIDTH}px`;
+      frame.style.width = `${w / scale}px`; // wider than the desktop width: fill it
       frame.style.height = `${h / scale}px`;
       frame.style.transform = `scale(${scale})`;
     };
@@ -490,6 +490,9 @@ function ProjectPanel({ project, onClose }) {
   const ref = useRef(null);
   const closeRef = useRef(null);
   const closingRef = useRef(false);
+  // "Open full screen" grows the live preview to fill the panel in place, so the
+  // visitor never leaves the page (and comes back to the exact same spot).
+  const [full, setFull] = useState(false);
   const item = tm(`projectsPage.items.${project.id}`) || {};
   const title = titleOf(project, t);
   const live = Boolean(project.href);
@@ -506,6 +509,11 @@ function ProjectPanel({ project, onClose }) {
       onClose();
       return;
     }
+    // Freeze the live preview first (its poster shows instead), so the card fades
+    // out as one still picture rather than a page re-laying itself out.
+    el.querySelectorAll(".pp-live__frame").forEach((frame) => {
+      frame.style.visibility = "hidden";
+    });
     gsap.to(el.querySelector(".pp-panel__card"), { y: 30, autoAlpha: 0, duration: 0.3, ease: "power2.in" });
     gsap.to(el.querySelector(".pp-panel__backdrop"), { autoAlpha: 0, duration: 0.35, onComplete: onClose });
   };
@@ -539,7 +547,9 @@ function ProjectPanel({ project, onClose }) {
 
   useEffect(() => {
     const onKey = (event) => {
-      if (event.key === "Escape") close();
+      if (event.key !== "Escape") return;
+      if (full) setFull(false);
+      else close();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -548,7 +558,7 @@ function ProjectPanel({ project, onClose }) {
   return (
     <div
       ref={ref}
-      className={`pp-panel${live ? " pp-panel--live" : ""}`}
+      className={`pp-panel${live ? " pp-panel--live" : ""}${full ? " is-full" : ""}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="pp-panel-title"
@@ -556,6 +566,14 @@ function ProjectPanel({ project, onClose }) {
     >
       <button type="button" className="pp-panel__backdrop" aria-label={t("projectsPage.detail.close")} onClick={close} />
       <article className="pp-panel__card">
+        {full ? (
+          <button type="button" className="pp-panel__unfull" onClick={() => setFull(false)}>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+              <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            {t("projectsPage.detail.exitFull")}
+          </button>
+        ) : null}
         <button ref={closeRef} type="button" className="pp-panel__close" aria-label={t("projectsPage.detail.close")} onClick={close}>
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
             <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -601,7 +619,15 @@ function ProjectPanel({ project, onClose }) {
             </div>
           ) : live ? (
             <div className="pp-panel__actions">
-              <a className="pp-panel__visit" href={project.href}>
+              <a
+                className="pp-panel__visit"
+                href={project.href}
+                onClick={(event) => {
+                  if (isModifiedClick(event)) return;
+                  event.preventDefault();
+                  setFull(true);
+                }}
+              >
                 {t("projectsPage.detail.visit")}
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
                   <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />

@@ -315,7 +315,8 @@
       "newTab": "Open in a new tab",
       "scrollHint": "That's the real site: scroll and click around inside it.",
       "externalHint": "The site opens in a new tab, at its own address.",
-      "visitSite": "Open the live site"
+      "visitSite": "Open the live site",
+      "exitFull": "Back to details"
     },
     "styles": {
       "3d": "3D / WebGL",

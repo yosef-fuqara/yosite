@@ -456,6 +456,45 @@ html[lang="ar"] .pp-panel__title {
   align-self: stretch;
 }
 
+/* "Open full screen": the live preview fills the panel, the details step aside. */
+.pp-panel.is-full {
+  padding-left: clamp(0.5rem, 1.2vw, 1rem);
+  padding-right: clamp(0.5rem, 1.2vw, 1rem);
+  padding-bottom: clamp(0.5rem, 1.2vw, 1rem);
+}
+
+.pp-panel.is-full .pp-panel__card {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  align-self: stretch;
+  transform: none !important;
+  border-radius: 1rem;
+}
+
+.pp-panel.is-full .pp-panel__body,
+.pp-panel.is-full .pp-panel__close {
+  display: none;
+}
+
+.pp-panel__unfull {
+  position: absolute;
+  z-index: 3;
+  top: 0.55rem;
+  inset-inline-end: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.95rem;
+  border: 0;
+  border-radius: 999px;
+  background: #000000;
+  color: #ffffff;
+  font: 600 0.8125rem/1 var(--pr-sans);
+  cursor: pointer;
+}
+
 .pp-live {
   touch-action: auto;
   display: flex;
