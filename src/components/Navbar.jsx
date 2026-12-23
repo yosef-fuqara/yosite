@@ -33,67 +33,26 @@ export default function Navbar() {
   const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
-    const bar = barRef.current;
-    const hero = document.getElementById("hero");
     let lastY = window.scrollY;
-    let travel = 0;
-    let direction = 0;
-    let heroEnd = 0;
-    const measure = () => {
-      heroEnd = hero ? hero.getBoundingClientRect().bottom + window.scrollY : window.innerHeight;
-    };
-    const applyShift = (isHidden) => {
-      const height = bar?.offsetHeight || 0;
-      document.documentElement.style.setProperty(
-        "--yo-header-shift",
-        isHidden ? `${-height}px` : "0px",
-      );
-    };
-    const onScroll = () => {
-      const y = Math.max(0, Math.min(window.scrollY, document.documentElement.scrollHeight - window.innerHeight));
-      const delta = y - lastY;
-      lastY = y;
-      if (delta > 0) {
-        window.dispatchEvent(new Event("yo:header-scroll-down"));
-      }
-      const focused = bar?.querySelector(":focus-visible");
-      if (y < heroEnd || focused) {
-        travel = 0;
-        direction = 0;
-        applyShift(false);
-        setHidden(false);
-        return;
-      }
-      if (!delta) return;
-      const nextDirection = Math.sign(delta);
-      if (nextDirection !== direction) travel = 0;
-      direction = nextDirection;
-      travel += Math.abs(delta);
-      if (travel >= 12) {
-        const nextHidden = direction > 0;
-        applyShift(nextHidden);
-        setHidden(nextHidden);
-        travel = 0;
-      }
-    };
-    // The archive layer opens over the page: show the header again.
-    const onShow = () => {
-      travel = 0;
-      direction = 0;
-      applyShift(false);
+    // The top bar and the parked logo stay pinned at the top of every page.
+    // (They used to hide on scroll-down, but the bar and the separately
+    // animated logo could fall out of step and the logo would flash or sit
+    // alone, so the header now never leaves and the shift is always zero.)
+    const show = () => {
+      document.documentElement.style.setProperty("--yo-header-shift", "0px");
       setHidden(false);
     };
-    window.addEventListener("yo:header-show", onShow);
-    measure();
-    const observer = new ResizeObserver(measure);
-    if (hero) observer.observe(hero);
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y - lastY > 0) window.dispatchEvent(new Event("yo:header-scroll-down"));
+      lastY = y;
+    };
+    show();
+    window.addEventListener("yo:header-show", show);
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", measure);
     return () => {
-      observer.disconnect();
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", measure);
-      window.removeEventListener("yo:header-show", onShow);
+      window.removeEventListener("yo:header-show", show);
     };
   }, []);
 
