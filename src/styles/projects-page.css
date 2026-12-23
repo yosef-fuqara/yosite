@@ -743,11 +743,11 @@ html[lang="ar"] .pp-panel__title {
   pointer-events: none;
 }
 
-/* White + difference = black on the page, inverted over images. */
+/* Solid black everywhere: the title reads the same on the light field and
+   never inverts to white where a dark card drifts behind it. */
 .pr-blend {
   display: inline-block;
-  color: #ffffff;
-  mix-blend-mode: difference;
+  color: #000000;
 }
 
 .pr-eyebrow {

@@ -80,9 +80,19 @@ function buildField(vw, vh) {
     }
     prev = col;
     card.col = col;
+    // Rain, not a grid: cards in the outer columns may hang off the left or
+    // right edge (cropped), the inner column stays fully in view.
     const colX = pad + col * (colW + gap);
     const slack = (phone ? vw - pad * 2 : colW) - card.w;
-    card.x = colX + slack * (phone ? rand() : 0.5 + (rand() - 0.5) * 0.6);
+    const atLeft = col === 0;
+    const atRight = col === cols - 1;
+    const bleed = card.w * 0.3; // how far a card may run off the edge
+    if (!phone && cols > 1 && (atLeft || atRight) && rand() < 0.55) {
+      const off = bleed * (0.45 + rand() * 0.55);
+      card.x = atLeft ? -off : vw - card.w + off;
+    } else {
+      card.x = colX + slack * (phone ? rand() : 0.5 + (rand() - 0.5) * 0.6);
+    }
     card.p0 = i * step;
     card.key = `${card.project.id}-${i}`;
   });

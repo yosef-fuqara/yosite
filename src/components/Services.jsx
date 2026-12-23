@@ -526,29 +526,10 @@ function buildStackedSequence(root, viewport, stack, headlineVisual, headlineRev
   tl.to({}, { duration: revealDuration }, revealStart);
 
   sizeFlower(flowerImg, viewport);
-  // As the screen leaves, the headline lifts out line by line (same as desktop).
-  const releaseExit = bindHeadlineExit(root, headlineVisual);
-  const label = viewport.querySelector(".services-subtitle");
-  const labelExit = label
-    ? gsap.fromTo(label, { autoAlpha: 1 }, {
-        autoAlpha: 0,
-        ease: "none",
-        immediateRender: false,
-        scrollTrigger: {
-          trigger: root,
-          start: "bottom bottom",
-          end: () => `bottom+=${Math.round(headlineExitScrollPx() * 0.5)} bottom`,
-          scrub: true,
-          invalidateOnRefresh: true,
-        },
-      })
-    : null;
+  // Phone: the headline is NOT lifted out. It stays put at the foot of the
+  // black screen and simply scrolls away with the page once the pin releases.
 
   return () => {
-    releaseExit();
-    labelExit?.scrollTrigger?.kill();
-    labelExit?.kill();
-    if (label) gsap.set(label, { clearProps: "opacity,visibility" });
     viewport.classList.remove("is-pinned");
     root.style.removeProperty("height");
     clearFlower(flowerImg);
