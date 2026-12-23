@@ -939,3 +939,23 @@ html[lang="ar"] .services-card__title {
     background: var(--services-sheet);
   }
 }
+
+/* Phone: the big "WHAT WE BUILD?" is one flat picture painted as the
+   background of the sticky frame (rendered from this same headline at a
+   474px-wide screen, where the type is 7.4rem). One plain image layer, no
+   live text, clip paths or per-line layers, so there is nothing left in the
+   frame that can shimmer while the page scrolls. The live sentence keeps
+   its space (so the small label above stays put) but is not painted; the
+   heading text is still there for screen readers. */
+@media (max-width: 767px) {
+  .services-scroll:not(.is-static) .services-sheet {
+    background-image: url("/services/what-we-build.webp");
+    background-repeat: no-repeat;
+    background-position: 50% 100%;
+    background-size: calc(clamp(4.2rem, 25vw, 7.4rem) * 4.00338) auto;
+  }
+
+  .services-scroll:not(.is-static) .services-headline__visual {
+    visibility: hidden;
+  }
+}

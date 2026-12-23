@@ -723,3 +723,19 @@ html.yo-intro-logo-live .yo-logo-mark {
     display: none !important;
   }
 }
+
+/* The intro logo as a still picture inside the header (Navbar LogoStill).
+   It moves with the bar, so the two can never come apart. */
+.yo-nav__logo-still {
+  position: absolute;
+  display: block;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Once the picture is up, the parked 3D stage is gone for good. */
+html.yo-logo-still .yo-intro__stage.is-parked {
+  display: none !important;
+}

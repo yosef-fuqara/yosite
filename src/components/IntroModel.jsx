@@ -15,6 +15,7 @@ import {
   measureIntroMarkScreen,
 } from "../utils/introModel";
 import { shouldInvertIntroMaterials } from "../utils/introSequence";
+import { getLogoStill, setLogoStill } from "../utils/logoStill";
 
 useGLTF.preload(INTRO_MODEL_URL);
 
@@ -262,10 +263,32 @@ function IntroRig({ playing, onReady, boundsApiRef }) {
 
 /**
  * Parked in the nav, the mark no longer moves, so the canvas only draws when
- * something changes (frameloop "demand"). It also keeps a still copy of the
- * mark: phones (iOS above all) drop WebGL contexts under memory pressure, and
- * without the copy the logo would blink out of the header until it came back.
+ * something changes (frameloop "demand"). Once it has settled, it takes a
+ * still picture of itself and hands it to the header (utils/logoStill.js):
+ * the header then shows that picture and this canvas is unmounted. Until
+ * then, a lost WebGL context (phones drop them under memory pressure) shows
+ * the same picture instead of a blank.
  */
+function takeStill(gl, scene, camera) {
+  try {
+    gl.render(scene, camera);
+    const source = gl.domElement;
+    if (!source.width || !source.height) return null;
+    const copy = document.createElement("canvas");
+    copy.width = source.width;
+    copy.height = source.height;
+    const ctx = copy.getContext("2d");
+    ctx.drawImage(source, 0, 0);
+    const pixels = ctx.getImageData(0, 0, copy.width, copy.height).data;
+    let inked = 0;
+    for (let i = 3; i < pixels.length; i += 16) if (pixels[i] > 8) inked += 1;
+    if (inked < 40) return null; // blank frame: try again later
+    return copy.toDataURL("image/png");
+  } catch {
+    return null;
+  }
+}
+
 function ParkedGuard({ parked }) {
   const { gl, scene, camera, invalidate } = useThree();
 
@@ -273,27 +296,36 @@ function ParkedGuard({ parked }) {
     if (!parked) return undefined;
     const canvas = gl.domElement;
     const box = canvas?.parentElement;
-    if (!canvas || !box) return undefined;
-    let snapTimer = 0;
+    const stage = canvas?.closest("[data-intro-stage]");
+    if (!canvas || !box || !stage) return undefined;
     let lost = false;
+    let tries = 0;
+    let timer = 0;
 
     // A few redraws while the handoff settles (size, density, ink).
     const kicks = [0, 120, 320, 700, 1400].map((ms) => window.setTimeout(() => invalidate(), ms));
 
-    const snapshot = () => {
-      if (lost) return;
-      try {
-        gl.render(scene, camera);
-        const url = canvas.toDataURL("image/png");
-        if (url && url.length > 500) box.style.setProperty("--yo-mark-still", `url("${url}")`);
-      } catch {
-        /* keep the previous copy */
+    const publish = () => {
+      if (getLogoStill()) return;
+      const url = lost ? null : takeStill(gl, scene, camera);
+      if (!url) {
+        tries += 1;
+        if (tries < 8) timer = window.setTimeout(publish, 700);
+        return;
       }
+      box.style.setProperty("--yo-mark-still", `url("${url}")`);
+      const d = stage.dataset;
+      setLogoStill({
+        url,
+        baseW: Number(d.baseWidth) || 1,
+        baseH: Number(d.baseHeight) || 1,
+        markH: Number(d.markHeight) || 1,
+        shiftX: Number(d.markShiftX) || 0,
+        shiftY: Number(d.markShiftY) || 0,
+        parkScale: Number(d.parkScale) || 0,
+      });
     };
-    const snapLater = () => {
-      window.clearTimeout(snapTimer);
-      snapTimer = window.setTimeout(snapshot, 1600);
-    };
+    timer = window.setTimeout(publish, 1700);
 
     const onLost = (event) => {
       event.preventDefault(); // ask the browser to give the context back
@@ -306,22 +338,17 @@ function ParkedGuard({ parked }) {
       window.setTimeout(() => {
         invalidate();
         requestAnimationFrame(() => box.classList.remove("is-gl-lost"));
-        snapLater();
       }, 120);
     };
 
     canvas.addEventListener("webglcontextlost", onLost);
     canvas.addEventListener("webglcontextrestored", onRestored);
-    const ro = new ResizeObserver(() => {
-      invalidate();
-      snapLater();
-    });
+    const ro = new ResizeObserver(() => invalidate());
     ro.observe(box);
-    snapLater();
 
     return () => {
       kicks.forEach((id) => window.clearTimeout(id));
-      window.clearTimeout(snapTimer);
+      window.clearTimeout(timer);
       ro.disconnect();
       canvas.removeEventListener("webglcontextlost", onLost);
       canvas.removeEventListener("webglcontextrestored", onRestored);

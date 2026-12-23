@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import gsap from "gsap";
 import IntroModel from "./IntroModel";
@@ -185,6 +185,13 @@ export default function PageIntro({ skip: skipIntro = false } = {}) {
   }
   const [mounted, setMounted] = useState(() => !introPlayed);
   const [useModel, setUseModel] = useState(false);
+
+  // The header now shows a still picture of the logo: drop the 3D canvas.
+  useEffect(() => {
+    const onStill = () => setUseModel(false);
+    window.addEventListener("yo:logo-still", onStill);
+    return () => window.removeEventListener("yo:logo-still", onStill);
+  }, []);
   const [playing, setPlaying] = useState(false);
 
   useLayoutEffect(() => {
