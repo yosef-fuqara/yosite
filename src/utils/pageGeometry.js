@@ -1,3 +1,4 @@
+import { isMobileViewport } from "./mobileViewport";
 import { stableViewportHeight } from "./stableViewport";
 
 /** Document Y of an element — stable while scrolling (unlike getBoundingClientRect). */
@@ -24,7 +25,7 @@ export function servicesIntroScrollY() {
   const vh = window.innerHeight;
   const workBottom = work.getBoundingClientRect().bottom + scroll;
 
-  if (window.innerWidth <= 767) {
+  if (isMobileViewport()) {
     // The project sheet has finished rising; the services frame is the screen.
     return Math.round(workBottom - stableViewportHeight());
   }

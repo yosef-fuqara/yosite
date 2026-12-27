@@ -1,3 +1,5 @@
+import { isMobileViewport } from "./mobileViewport";
+
 let cachedWidth = 0;
 let cachedHeight = 0;
 
@@ -7,7 +9,7 @@ let cachedHeight = 0;
  * sections keep one height and always cover the screen.
  */
 export function stableViewportHeight() {
-  if (window.innerWidth > 767) return window.innerHeight;
+  if (!isMobileViewport()) return window.innerHeight;
 
   const width = window.innerWidth;
   if (cachedHeight > 0 && Math.abs(width - cachedWidth) <= 1) return cachedHeight;

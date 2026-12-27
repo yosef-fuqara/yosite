@@ -167,7 +167,7 @@
   opacity: 0.9;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
   /* Sit in the portrait’s left black field, hugging the branch (desktop keeps the right field). */
   .services-magnolia__aside {
     position: absolute;
@@ -577,7 +577,7 @@ html[lang="ar"] .services-card__title {
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
   .work-services-run {
     overflow: visible;
     contain: none;
@@ -699,7 +699,7 @@ html[lang="ar"] .services-card__title {
   margin-top: 0;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
   /* Pull the finished services frame under the rising project sheet. */
   .work-services-run:has(.selected-work.is-curtain) .services-scroll {
     margin-top: calc(-1 * (1 + var(--work-peel, 4.33)) * var(--work-screen, var(--yo-lvh, 100svh)));
@@ -749,7 +749,7 @@ html[lang="ar"] .services-card__title {
   transform: none;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
   .services-scroll.is-static .services-magnolia {
     height: auto;
     overflow: visible;
@@ -901,7 +901,7 @@ html[lang="ar"] .services-card__title {
 
 /* Phone: the headline rides above the first card, so its label travels with it
    instead of staying at the top of the screen. */
-@media (max-width: 767px) {
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
   .services-scroll:not(.is-static) .services-subtitle {
     position: relative;
     top: auto;
@@ -920,7 +920,7 @@ html[lang="ar"] .services-card__title {
    it, so after the last card it rises over the headline instead of the
    headline lifting off. Everything moves 1:1 with the finger, on the
    compositor, so nothing can judder. */
-@media (max-width: 767px) {
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
   .services-scroll:not(.is-static) .services-pin {
     display: contents;
   }
@@ -955,10 +955,11 @@ html[lang="ar"] .services-card__title {
 /* Phone: the sentence is one flat picture (rendered from this same type), with
    no live text, clip paths or per-line layers, so nothing in the frame can
    shimmer while the page scrolls. The text stays for screen readers. */
-@media (max-width: 767px) {
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
   .services-scroll:not(.is-static) .services-headline {
-    font-size: min(clamp(4.2rem, 25vw, 7.4rem), calc(var(--work-screen) * 0.27));
-    --headline-half: calc(min(clamp(4.2rem, 25vw, 7.4rem), var(--work-screen) * 0.27) * 1.2486);
+    font-size: var(--hl);
+    --hl: min(clamp(4.2rem, 25vw, 7.4rem), calc(var(--work-screen) * 0.27));
+    --headline-half: calc(var(--hl) * 1.2486);
   }
 
   .services-scroll:not(.is-static) .services-headline__visual {
@@ -977,5 +978,61 @@ html[lang="ar"] .services-card__title {
     left: 50%;
     margin: 0;
     transform: translate(-50%, -100%);
+  }
+}
+
+/* While the projects are on screen the sentence behind them is not painted at
+   all, so it can never be seen coming up around the edges of their sheet. */
+.work-services-run.is-work-covered .services-sheet .services-subtitle,
+.work-services-run.is-work-covered .services-sheet .services-headline__visual {
+  visibility: hidden;
+}
+
+/* Tablets: the same still, black frame as on phones, in a bigger size. */
+@media (min-width: 768px) and (hover: none) and (pointer: coarse) {
+  .services-scroll:not(.is-static) .services-headline {
+    --hl: min(18vw, 12rem, calc(var(--work-screen) * 0.23));
+  }
+
+  .services-scroll:not(.is-static) .services-subtitle {
+    font-size: 1rem;
+  }
+
+  .services-stack {
+    gap: 1rem;
+  }
+
+  .services-stack .services-card {
+    width: min(82%, 38rem);
+    padding: 1.6rem 1.6rem 1.7rem;
+  }
+}
+
+/* Tablets: the caption sits in the black field beside the branch, never on it:
+   bottom left when upright, on the right when sideways. */
+@media (min-width: 768px) and (hover: none) and (pointer: coarse) {
+  .services-magnolia__aside {
+    top: 88%;
+    left: 3rem;
+  }
+
+  .services-magnolia__quote {
+    font-size: 1.05rem;
+  }
+
+  .services-magnolia__attribution {
+    font-size: 0.8rem;
+  }
+}
+
+@media (min-width: 768px) and (hover: none) and (pointer: coarse) and (orientation: landscape) {
+  .services-magnolia__aside {
+    top: 38%;
+    right: 5vw;
+    left: auto;
+  }
+
+  .services-magnolia__quote {
+    font-size: 0.9rem;
   }
 }

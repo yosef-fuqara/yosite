@@ -464,7 +464,7 @@ html[lang="ru"] .selected-work__heading {
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
   .work-services-run,
   .selected-work {
     --work-panel-w: 100vw;
@@ -701,7 +701,7 @@ html[lang="ru"] .selected-work__heading {
 }
 
 /* Arabic words are wider than the Latin/Hebrew headings at the same size. */
-@media (max-width: 767px) {
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
   html[lang="ar"] .selected-work__heading {
     font-size: clamp(2.4rem, 10.5vw, 4.25rem);
     letter-spacing: 0;
@@ -798,7 +798,7 @@ html[lang="ar"] .selected-work__all-label {
   outline: none;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
   .selected-work__all-label {
     font-size: clamp(1.6rem, 8vw, 2.4rem);
   }
@@ -835,7 +835,7 @@ html[lang="ar"] .selected-work__all-label {
 /* Phone: heading on top and one row of cards under it, all on a single screen.
    The row is a native sideways scroller: it starts on the right in Hebrew and
    Arabic, on the left in English and Russian, and the next card peeks in. */
-@media (max-width: 767px) {
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
   .selected-work {
     touch-action: pan-x pan-y;
   }
@@ -933,5 +933,25 @@ html[lang="ar"] .selected-work__all-label {
     flex-basis: var(--card-w);
     width: var(--card-w);
     min-width: var(--card-w);
+  }
+}
+
+/* Tablets: the same swipeable row; cards sized so heading, picture and text
+   always fit on one screen, upright or sideways. */
+@media (min-width: 768px) and (hover: none) and (pointer: coarse) {
+  .selected-work.is-stacked .selected-work__row {
+    gap: 1.5rem;
+    padding-inline: 2.5rem;
+  }
+
+  .selected-work.is-stacked .selected-work__row .selected-work__panel {
+    --card-w: min(76vw, calc((var(--work-screen) - 23rem) * 1.6));
+    flex-basis: var(--card-w);
+    width: var(--card-w);
+    min-width: var(--card-w);
+  }
+
+  .selected-work.is-stacked .selected-work__heading {
+    font-size: min(5.25rem, calc(var(--work-screen) * 0.095));
   }
 }

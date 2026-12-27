@@ -16,6 +16,10 @@
         /* Phone browser chrome changes innerHeight while scrolling. Freeze the
            viewport unit so pinned sections don't reflow and shake. */
         var yoWidth = window.innerWidth;
+        /* Phones and touch tablets (same query as utils/mobileViewport.js). */
+        var isTouchLayout = function () {
+          return window.matchMedia("(max-width: 767px), (hover: none) and (pointer: coarse)").matches;
+        };
         /* Pinned stages must cover the screen with the toolbar collapsed too,
            or the section underneath shows through a strip at the bottom. */
         var largeViewportHeight = function () {
@@ -30,7 +34,7 @@
         };
         var syncYoViewport = function () {
           var root = document.documentElement;
-          if (window.innerWidth > 767) {
+          if (!isTouchLayout()) {
             root.style.removeProperty("--yo-vv");
             root.style.removeProperty("--yo-lvh");
             return;
@@ -41,7 +45,7 @@
         syncYoViewport();
         window.addEventListener("resize", function () {
           var next = window.innerWidth;
-          if (next <= 767 && Math.abs(next - yoWidth) <= 1) return;
+          if (isTouchLayout() && Math.abs(next - yoWidth) <= 1) return;
           yoWidth = next;
           syncYoViewport();
         });

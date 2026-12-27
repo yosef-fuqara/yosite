@@ -5,7 +5,7 @@ import { PROJECTS, PROJECT_COUNT } from "../data/projects";
 import { pagePath } from "../i18n/config";
 import { isModifiedClick } from "../utils/pageTransition";
 import { openProjects } from "../utils/projectsOverlay";
-import { isMobileViewport, snapTransformPx } from "../utils/mobileViewport";
+import { TOUCH_LAYOUT_QUERY, isMobileViewport, snapTransformPx } from "../utils/mobileViewport";
 import { pageTop } from "../utils/pageGeometry";
 import { stableViewportHeight } from "../utils/stableViewport";
 import "../styles/selected-work.css";
@@ -281,7 +281,7 @@ export default function SelectedWork() {
   const curtain = mobileLayout && !reducedMotion;
 
   useLayoutEffect(() => {
-    const mq = window.matchMedia("(max-width: 767px)");
+    const mq = window.matchMedia(TOUCH_LAYOUT_QUERY);
     const sync = () => setMobileLayout(mq.matches);
     sync();
     mq.addEventListener("change", sync);
@@ -386,7 +386,7 @@ export default function SelectedWork() {
     const section = sectionRef.current;
     if (!section) return;
     const metrics = metricsRef.current;
-    const isMobile = window.innerWidth < 768;
+    const isMobile = isMobileViewport();
     const peelUnits = Number.parseFloat(
       getComputedStyle(section).getPropertyValue("--work-peel"),
     );
@@ -426,7 +426,7 @@ export default function SelectedWork() {
     };
     const onResize = () => {
       const width = window.innerWidth;
-      if (width < 768 && Math.abs(width - pageWidthRef.current) <= 1) return;
+      if (isMobileViewport() && Math.abs(width - pageWidthRef.current) <= 1) return;
       pageWidthRef.current = width;
       measureSection();
       applyTrack();
@@ -528,6 +528,11 @@ export default function SelectedWork() {
       syncActiveIndex(Math.min(1, reel / Math.max(1, PROJECT_COUNT - 1)));
 
       const p = clamp01((scrollY - metrics.top - metrics.endPx) / metrics.liftPx);
+      // The sentence behind the sheet is only painted when the sheet is about to lift.
+      section.parentElement?.classList.toggle(
+        "is-work-covered",
+        scrollY < metrics.top + metrics.endPx - metrics.vh * 0.1,
+      );
       stage.classList.toggle("is-off", p >= 0.995);
       stage.classList.toggle("is-peeling", p > 0 && p < 0.995);
       blanket.style.transform =
@@ -662,6 +667,7 @@ export default function SelectedWork() {
       stopGlide();
       if (raf) window.cancelAnimationFrame(raf);
       stage.classList.remove("is-off", "is-peeling");
+      section.parentElement?.classList.remove("is-work-covered");
       row.style.transform = "";
       blanket.style.transform = "";
       blanket.style.clipPath = "";

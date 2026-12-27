@@ -11,6 +11,7 @@ import { useI18n } from "../i18n/I18nContext";
 
 import { SERVICE_CARDS, SERVICE_CARD_KEYS } from "../data/serviceCards";
 import { stableViewportHeight } from "../utils/stableViewport";
+import { DESKTOP_LAYOUT_QUERY, TOUCH_LAYOUT_QUERY, isMobileViewport } from "../utils/mobileViewport";
 import { SHEET_START } from "../utils/servicesSheet";
 
 import "../styles/services.css";
@@ -23,9 +24,9 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 
 
 
-const DESKTOP_QUERY = "(min-width: 768px)";
+const DESKTOP_QUERY = DESKTOP_LAYOUT_QUERY;
 const HEADLINE_WORDS = ["WHAT", "WE", "BUILD"];
-const MOBILE_QUERY = "(max-width: 767px)";
+const MOBILE_QUERY = TOUCH_LAYOUT_QUERY;
 
 const MARKS = {
 
@@ -168,7 +169,7 @@ function cornerClearance(track) {
 
 function trackRange(viewport, track, upward, syncTrackH) {
 
-  const viewH = window.innerWidth <= 767
+  const viewH = isMobileViewport()
     ? stableViewportHeight()
     : (viewport.clientHeight || window.innerHeight);
 
@@ -219,7 +220,7 @@ function flowerMetrics(vw, vh) {
 function sizeFlower(img, viewport) {
   if (!img) return;
   const vw = viewport?.clientWidth || window.innerWidth;
-  const vh = window.innerWidth <= 767
+  const vh = isMobileViewport()
     ? stableViewportHeight()
     : (viewport?.clientHeight || window.innerHeight);
   const { dw } = flowerMetrics(vw, vh);
@@ -232,7 +233,7 @@ function sizeFlower(img, viewport) {
   // Computer / tablet: the sentence sits mid-screen, so the branch starts right
   // under it instead of leaving half a black screen in between.
   const visual = viewport?.querySelector(".services-headline__visual");
-  const pad = window.innerWidth > 767 && visual
+  const pad = !isMobileViewport() && visual
     ? Math.max(0, vh - (visual.offsetTop + visual.offsetHeight) - vh * 0.05)
     : 0;
   if (img.parentElement) {
@@ -520,7 +521,7 @@ function servicesStartOffset(root) {
 
   const workBottom = pageTop(work) + work.offsetHeight;
   const rootTop = pageTop(root);
-  if (window.innerWidth <= 767) {
+  if (isMobileViewport()) {
     // Black frame holds after the sheet lifts. Cards then rise from below.
     const lift = document.querySelector(".selected-work.is-curtain .selected-work__lift");
     const peelPx = lift?.offsetHeight || Math.round(vh * 1.08);
@@ -539,7 +540,7 @@ function mobileScrollSpanScale(viewport, leftTrack, rightTrack) {
   const span = pairedTrackSpan(leftTrack, rightTrack);
   if (!span) return 1;
 
-  const viewH = window.innerWidth <= 767
+  const viewH = isMobileViewport()
     ? stableViewportHeight()
     : (viewport.clientHeight || window.innerHeight);
   const referenceSpan = viewH * 2.12;
@@ -547,7 +548,7 @@ function mobileScrollSpanScale(viewport, leftTrack, rightTrack) {
 }
 
 function syncServicesPinHeight(root, viewport, { isMobile = false, leftTrack, rightTrack } = {}) {
-  const viewportHeight = window.innerWidth <= 767
+  const viewportHeight = isMobileViewport()
     ? stableViewportHeight()
     : (viewport.clientHeight || window.innerHeight);
   const configuredPinVh = parseFloat(getComputedStyle(root).getPropertyValue("--services-pin-vh")) || 560;

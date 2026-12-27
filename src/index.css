@@ -98,7 +98,7 @@ html.yo-intro-locked body {
   background: var(--services-sheet);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
   .site-dark-continuum {
     --work-screen: var(--yo-lvh, 100vh);
   }
