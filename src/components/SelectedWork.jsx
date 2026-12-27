@@ -18,7 +18,9 @@ const END_HOLD = 0.05;
 const RISE_DESKTOP = 0.32;
 const PEEL_HOLD = 0.1;
 /** Phone only: how far past the last project the white sheet keeps rising. */
-const CURTAIN_PEEL = 1.08;
+const CURTAIN_PEEL = 1.45;
+/** Phone only: scroll the screen stays still, for swiping, before the sheet lifts. */
+const CURTAIN_HOLD = 0.37;
 
 function sheetHem(progress) {
   const hang = Math.sin(Math.min(progress, 1) * Math.PI) * 26;
@@ -227,6 +229,7 @@ export default function SelectedWork() {
   const rtlRef = useRef(false);
   const activeRef = useRef(0);
   const scrollRafRef = useRef(0);
+  const liftHoldRef = useRef(false);
   const metricsRef = useRef({
     top: 0,
     height: 0,
@@ -246,7 +249,7 @@ export default function SelectedWork() {
     typeof window !== "undefined" ? isMobileViewport() : false,
   );
 
-  /** Desktop: pinned horizontal reel. Phone: vertical stack, then the stack rises like a sheet. */
+  /** Desktop: pinned horizontal reel. Phone: one screen with a row swiped sideways, then the sheet rises. */
   const pinned = !reducedMotion && !mobileLayout;
   const curtain = mobileLayout && !reducedMotion;
 
@@ -472,6 +475,7 @@ export default function SelectedWork() {
     };
 
     const releaseSheet = () => {
+      liftHoldRef.current = false;
       section.classList.remove("is-lift-hold");
       section.style.removeProperty("--work-hold");
       section.style.removeProperty("--work-sheet-h");
@@ -481,16 +485,18 @@ export default function SelectedWork() {
 
     const apply = () => {
       const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
-      const p =
-        metrics.peelPx <= 1 ? 0 : clamp01((scrollY - metrics.stickStart) / metrics.peelPx);
+      const past = scrollY - metrics.stickStart;
+      const hold = CURTAIN_HOLD * metrics.vh;
+      const p = clamp01((past - hold) / Math.max(1, metrics.peelPx - hold));
 
-      if (p <= 0 || p >= 0.995) {
+      if (past <= 0 || p >= 0.995) {
         releaseSheet();
         stage.classList.toggle("is-off", p >= 0.995);
         stage.classList.remove("is-peeling");
         return;
       }
 
+      liftHoldRef.current = true;
       section.classList.add("is-lift-hold");
       section.style.setProperty("--work-hold", `${metrics.stageH}px`);
       section.style.setProperty("--work-sheet-h", `${metrics.vh}px`);
@@ -500,7 +506,7 @@ export default function SelectedWork() {
       // Freeze the screen that was showing, then lift that slice. Content
       // above the fold stays clipped instead of scrolling in.
       const base = Math.max(0, metrics.stageH - metrics.vh);
-      const y = snapTransformPx(base + p * (metrics.vh + 28));
+      const y = snapTransformPx(base + (p > 0 ? p * (metrics.vh + 28) : 0));
       const next = `translate3d(0, ${-y}px, 0)`;
       if (blanket.style.transform !== next) blanket.style.transform = next;
 
@@ -537,6 +543,7 @@ export default function SelectedWork() {
       window.removeEventListener("resize", onResize);
       ro.disconnect();
       if (raf) window.cancelAnimationFrame(raf);
+      liftHoldRef.current = false;
       section.classList.remove("is-lift-hold");
       section.style.removeProperty("--work-hold");
       section.style.removeProperty("--work-sheet-h");
@@ -565,6 +572,33 @@ export default function SelectedWork() {
   }, [headingInView, headingPlan.settleMs, reducedMotion]);
 
   const headingIsSettled = headingSettled || reducedMotion;
+
+  // React rewrites className when the heading settles, which would drop the
+  // hold class mid-lift and make the sheet jump: put it back before paint.
+  useLayoutEffect(() => {
+    if (liftHoldRef.current) sectionRef.current?.classList.add("is-lift-hold");
+  }, [headingIsSettled, dir, curtain]);
+
+  const cards = (
+    <>
+      {PROJECTS.map((project, index) => (
+        <ProjectPanel
+          key={project.id}
+          project={project}
+          title={t(`work.projects.${project.id}.title`)}
+          description={t(`work.projects.${project.id}.description`)}
+          index={index}
+          dir={dir}
+          href={`${pagePath(lang, "projects")}?project=${project.project}`}
+        />
+      ))}
+      <ViewAllPanel
+        href={pagePath(lang, "projects")}
+        label={t("work.viewAll")}
+        dir={dir}
+      />
+    </>
+  );
 
   return (
     <section
@@ -607,22 +641,14 @@ export default function SelectedWork() {
               <div className="selected-work__intro-foot" aria-hidden="true" />
             </header>
 
-            {PROJECTS.map((project, index) => (
-              <ProjectPanel
-                key={project.id}
-                project={project}
-                title={t(`work.projects.${project.id}.title`)}
-                description={t(`work.projects.${project.id}.description`)}
-                index={index}
-                dir={dir}
-                href={`${pagePath(lang, "projects")}?project=${project.project}`}
-              />
-            ))}
-            <ViewAllPanel
-              href={pagePath(lang, "projects")}
-              label={t("work.viewAll")}
-              dir={dir}
-            />
+            {/* Phone: the cards sit in their own row, swiped sideways from the reading side. */}
+            {mobileLayout ? (
+              <div className="selected-work__row" dir={dir}>
+                {cards}
+              </div>
+            ) : (
+              cards
+            )}
           </div>
         </div>
       </div>

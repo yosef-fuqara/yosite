@@ -13,9 +13,9 @@ export const ALL_PROJECTS = [
   // A real client site (not hosted here): its own security headers forbid framing, so the panel
   // shows a picture of it and opens the live site in a new tab.
   { id: "architecture-lines", image: "/work/showcase/architecture-lines.webp", preview: "/work/showcase/architecture-lines-site.webp", size: "wide", category: "website", style: "client", year: 2026, href: "https://architecturelines.com/", external: true },
-  { id: "ondine", image: "/work/showcase/ondine.webp", size: "big", category: "ecommerce", style: "luxury", year: 2026, href: "/projects/ondine/" },
+  { id: "ondine", image: "/work/showcase/ondine.webp", preview: "/work/showcase/ondine-wide.webp", size: "big", category: "ecommerce", style: "luxury", year: 2026, href: "/projects/ondine/" },
   { id: "studio-okre", image: "/work/showcase/studio-okre.webp", size: "wide", category: "portfolio", style: "editorial", year: 2026, href: "/projects/studio-okre/" },
-  { id: "tnua", image: "/work/showcase/tnua.webp", size: "big", category: "arts", style: "video", year: 2026, href: "/projects/tnua/" },
+  { id: "tnua", image: "/work/showcase/tnua.webp", preview: "/work/showcase/tnua-wide.webp", size: "big", category: "arts", style: "video", year: 2026, href: "/projects/tnua/" },
   { id: "open-lanes", image: "/work/showcase/open-lanes.webp", size: "wide", category: "report", style: "scrollytelling", year: 2026, href: "/projects/open-lanes/" },
 ];
 

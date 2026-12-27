@@ -547,7 +547,7 @@ html[lang="ru"] .selected-work__heading {
 
   .work-services-run:has(.selected-work.is-curtain),
   .selected-work.is-curtain {
-    --work-peel: 1.08;
+    --work-peel: 1.45;
   }
 
   .selected-work.is-curtain {
@@ -869,4 +869,65 @@ html[lang="ar"] .selected-work__all-label {
 .selected-work__panel--link:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 4px;
+}
+
+/* Phone: heading on top and one row of cards under it, all on a single screen.
+   The row is a native sideways scroller: it starts on the right in Hebrew and
+   Arabic, on the left in English and Russian, and the next card peeks in. */
+@media (max-width: 767px) {
+  .selected-work {
+    touch-action: pan-x pan-y;
+  }
+
+  .selected-work.is-stacked .selected-work__track {
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: var(--work-screen);
+    padding-block: var(--work-nav) 2.5rem;
+  }
+
+  .selected-work.is-stacked .selected-work__panel--intro {
+    padding-top: 0.5rem;
+    padding-bottom: 2.4rem;
+  }
+
+  .selected-work__row {
+    display: flex;
+    gap: 0.9rem;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.25rem 1.15rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.15rem;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+    scrollbar-width: none;
+  }
+
+  .selected-work__row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .selected-work.is-stacked .selected-work__row .selected-work__panel {
+    flex: 0 0 82vw;
+    width: 82vw;
+    min-width: 82vw;
+    padding: 0;
+    border: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  /* 16:10 like the pictures themselves, so nothing is cut off. */
+  .selected-work.is-stacked .selected-work__row .selected-work__frame {
+    aspect-ratio: 16 / 10;
+    max-height: none;
+  }
+
+  .selected-work.is-curtain.is-lift-hold .selected-work__row {
+    pointer-events: auto;
+  }
 }

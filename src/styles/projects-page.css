@@ -668,6 +668,71 @@ html[lang="ar"] .pp-panel__title {
   }
 }
 
+/* ── The project picture is never cropped ─────────────── */
+/* Every picture is a 16:10 screenshot, so the card takes its size from the
+   picture instead of stretching the picture over whatever room is left. */
+.pp-panel--live .pp-live {
+  aspect-ratio: 16 / 10;
+}
+
+.pp-panel--live .pp-live__poster {
+  object-position: 50% 50%;
+}
+
+/* Wide screens: picture beside the details, both exactly the picture's height. */
+@media (min-width: 1000px) {
+  .pp-panel--live .pp-panel__card {
+    --pp-info: 360px;
+    --pp-room: calc(100dvh - var(--pp-top, 5.5rem) - clamp(1rem, 2.4vw, 2rem));
+    grid-template-columns: minmax(0, 1fr) var(--pp-info);
+    width: min(1380px, 100%, calc(var(--pp-room) * 1.6 + var(--pp-info)));
+    height: auto;
+    align-self: center;
+  }
+
+  /* The details never make the card taller than the picture: they scroll. */
+  .pp-panel--live .pp-panel__body {
+    height: 0;
+    min-height: 100%;
+    box-sizing: border-box;
+    padding-bottom: 0;
+  }
+
+  .pp-panel--live .pp-panel__actions {
+    position: sticky;
+    bottom: 0;
+    padding: 0.6rem 0 1.4rem;
+    background: #ffffff;
+  }
+}
+
+/* Tablets, upright: the whole picture on top, the details under it. */
+@media (min-width: 761px) and (max-width: 999px) {
+  .pp-panel--live .pp-panel__card {
+    display: block;
+    width: 100%;
+    height: auto;
+    align-self: center;
+    overflow-y: auto;
+  }
+
+  .pp-panel--live .pp-panel__body {
+    overflow: visible;
+    padding: 2rem;
+  }
+
+  .pp-panel--live .pp-panel__actions {
+    margin-top: 0.8rem;
+  }
+}
+
+/* Phones: full picture at the screen's width, the sheet starts right under it. */
+@media (max-width: 760px) {
+  .pp-panel--live .pp-live {
+    height: auto;
+  }
+}
+
 /* ── Title in the middle, readable over any card ──────── */
 
 .pr-center {

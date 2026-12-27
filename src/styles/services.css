@@ -702,7 +702,7 @@ html[lang="ar"] .services-card__title {
 @media (max-width: 767px) {
   /* Pull the finished services frame under the rising project sheet. */
   .work-services-run:has(.selected-work.is-curtain) .services-scroll {
-    margin-top: calc(-1 * (1 + var(--work-peel, 1.08)) * var(--work-screen, var(--yo-lvh, 100svh)));
+    margin-top: calc(-1 * (1 + var(--work-peel, 1.45)) * var(--work-screen, var(--yo-lvh, 100svh)));
   }
 }
 
