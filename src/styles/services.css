@@ -702,7 +702,7 @@ html[lang="ar"] .services-card__title {
 @media (max-width: 767px) {
   /* Pull the finished services frame under the rising project sheet. */
   .work-services-run:has(.selected-work.is-curtain) .services-scroll {
-    margin-top: calc(-1 * (1 + var(--work-peel, 1.45)) * var(--work-screen, var(--yo-lvh, 100svh)));
+    margin-top: calc(-1 * (1 + var(--work-peel, 4.33)) * var(--work-screen, var(--yo-lvh, 100svh)));
   }
 }
 
@@ -940,22 +940,42 @@ html[lang="ar"] .services-card__title {
   }
 }
 
-/* Phone: the big "WHAT WE BUILD?" is one flat picture painted as the
-   background of the sticky frame (rendered from this same headline at a
-   474px-wide screen, where the type is 7.4rem). One plain image layer, no
-   live text, clip paths or per-line layers, so there is nothing left in the
-   frame that can shimmer while the page scrolls. The live sentence keeps
-   its space (so the small label above stays put) but is not painted; the
-   heading text is still there for screen readers. */
+/* "WHAT WE BUILD?" stands whole in the middle of the screen, on every screen
+   and in every language. */
+.services-scroll:not(.is-static) .services-headline {
+  justify-content: center;
+  font-size: min(clamp(3.2rem, 11.5vw, 10.8rem), 24svh);
+}
+
+.services-scroll:not(.is-static) .services-headline__visual {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+/* Phone: the sentence is one flat picture (rendered from this same type), with
+   no live text, clip paths or per-line layers, so nothing in the frame can
+   shimmer while the page scrolls. The text stays for screen readers. */
 @media (max-width: 767px) {
-  .services-scroll:not(.is-static) .services-sheet {
-    background-image: url("/services/what-we-build.webp");
-    background-repeat: no-repeat;
-    background-position: 50% 100%;
-    background-size: calc(clamp(4.2rem, 25vw, 7.4rem) * 4.00338) auto;
+  .services-scroll:not(.is-static) .services-headline {
+    font-size: min(clamp(4.2rem, 25vw, 7.4rem), calc(var(--work-screen) * 0.27));
+    --headline-half: calc(min(clamp(4.2rem, 25vw, 7.4rem), var(--work-screen) * 0.27) * 1.2486);
   }
 
   .services-scroll:not(.is-static) .services-headline__visual {
+    height: 2.4972em;
+    background: url("/services/what-we-build-full.webp") 50% 50% / 2.7759em 2.4972em no-repeat;
+  }
+
+  .services-scroll:not(.is-static) .services-headline__visual > * {
     visibility: hidden;
+  }
+
+  /* The small label floats above, so the sentence itself is what is centred. */
+  .services-scroll:not(.is-static) .services-subtitle {
+    position: absolute;
+    top: calc(50% - var(--headline-half) - 1.1rem);
+    left: 50%;
+    margin: 0;
+    transform: translate(-50%, -100%);
   }
 }

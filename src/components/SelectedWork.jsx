@@ -17,10 +17,37 @@ const START_HOLD = 0.04;
 const END_HOLD = 0.05;
 const RISE_DESKTOP = 0.32;
 const PEEL_HOLD = 0.1;
-/** Phone only: how far past the last project the white sheet keeps rising. */
-const CURTAIN_PEEL = 1.45;
-/** Phone only: scroll the screen stays still, for swiping, before the sheet lifts. */
-const CURTAIN_HOLD = 0.37;
+/** Phone only: total scroll of the pinned part, in screens (mirrors --work-peel). */
+const CURTAIN_PEEL = 4.33;
+/** Phone only: how much of that lifts the sheet; the rest belongs to the projects. */
+const CURTAIN_LIFT = 1.08;
+/** Phone only: a short rest on the first and on the last card, in screens. */
+const REEL_REST_START = 0.08;
+const REEL_REST_END = 0.17;
+/** Phone only: part of each step spent resting on a card, on each side of the move. */
+const CARD_REST = 0.14;
+
+/** Reel position (in cards) for a linear scroll position: moves, then settles on each card. */
+function easeReel(linear) {
+  const card = Math.floor(linear);
+  const t = clamp01((linear - card - CARD_REST) / (1 - CARD_REST * 2));
+  return card + t * t * (3 - 2 * t);
+}
+
+/** Inverse of easeReel, so a finger dragging sideways moves the cards 1:1. */
+function unEaseReel(position) {
+  const card = Math.floor(position);
+  const goal = position - card;
+  if (goal < 0.0005) return card;
+  let lo = 0;
+  let hi = 1;
+  for (let k = 0; k < 24; k += 1) {
+    const mid = (lo + hi) / 2;
+    if (mid * mid * (3 - 2 * mid) < goal) lo = mid;
+    else hi = mid;
+  }
+  return card + CARD_REST + lo * (1 - CARD_REST * 2);
+}
 
 function sheetHem(progress) {
   const hang = Math.sin(Math.min(progress, 1) * Math.PI) * 26;
@@ -229,7 +256,7 @@ export default function SelectedWork() {
   const rtlRef = useRef(false);
   const activeRef = useRef(0);
   const scrollRafRef = useRef(0);
-  const liftHoldRef = useRef(false);
+  const rowRef = useRef(null);
   const metricsRef = useRef({
     top: 0,
     height: 0,
@@ -249,7 +276,7 @@ export default function SelectedWork() {
     typeof window !== "undefined" ? isMobileViewport() : false,
   );
 
-  /** Desktop: pinned horizontal reel. Phone: one screen with a row swiped sideways, then the sheet rises. */
+  /** Desktop: pinned horizontal reel. Phone: the same idea with one card at a time, then the sheet rises. */
   const pinned = !reducedMotion && !mobileLayout;
   const curtain = mobileLayout && !reducedMotion;
 
@@ -448,70 +475,64 @@ export default function SelectedWork() {
     };
   }, [pinned]);
 
-  // After the last project, the white stack sticks and lifts off like a bedsheet.
-  // Services are already composed underneath: cards up top, sentence at the bottom.
+  // Phone: the screen is CSS-sticky while the projects pass sideways, one card at
+  // a time. Scrolling down or swiping sideways both move them (the page scroll is
+  // the single source of truth), so the sheet only lifts off after the last card.
   useEffect(() => {
     if (!curtain) return undefined;
 
     const section = sectionRef.current;
     const stage = stageRef.current;
     const blanket = blanketRef.current;
-    if (!section || !stage || !blanket) return undefined;
+    const row = rowRef.current;
+    if (!section || !stage || !blanket || !row) return undefined;
 
+    const rtl = dir === "rtl";
+    const steps = Math.max(1, row.children.length - 1);
+    const metrics = { top: 0, vh: 1, startPx: 0, stepPx: 1, endPx: 1, liftPx: 1, pitch: 1, maxX: 0 };
     let raf = 0;
-    const metrics = { stageH: 0, stickStart: 0, peelPx: 1, vh: 1 };
+    let glide = 0;
+    let drag = null;
+    let touching = false;
+    let settleTimer = 0;
+    let restCard = 0;
 
     const measure = () => {
       const vh = stableViewportHeight();
-      const stageH = blanket.offsetHeight;
-      const peelUnits = Number.parseFloat(
-        getComputedStyle(section).getPropertyValue("--work-peel"),
-      );
-      const peel = Number.isFinite(peelUnits) && peelUnits > 0 ? peelUnits : CURTAIN_PEEL;
+      const units = Number.parseFloat(getComputedStyle(section).getPropertyValue("--work-peel"));
+      const total = (Number.isFinite(units) && units > CURTAIN_LIFT ? units : CURTAIN_PEEL) * vh;
       metrics.vh = vh;
-      metrics.stageH = stageH;
-      metrics.peelPx = peel * vh;
-      metrics.stickStart = pageTop(section) + stageH - vh;
+      metrics.top = pageTop(section);
+      metrics.liftPx = CURTAIN_LIFT * vh;
+      metrics.startPx = REEL_REST_START * vh;
+      metrics.endPx = total - metrics.liftPx;
+      metrics.stepPx = (metrics.endPx - metrics.startPx - REEL_REST_END * vh) / steps;
+      metrics.pitch = Math.abs(row.children[1].offsetLeft - row.children[0].offsetLeft) || 1;
+      metrics.maxX = Math.max(0, row.scrollWidth - row.clientWidth);
     };
 
-    const releaseSheet = () => {
-      liftHoldRef.current = false;
-      section.classList.remove("is-lift-hold");
-      section.style.removeProperty("--work-hold");
-      section.style.removeProperty("--work-sheet-h");
-      blanket.style.transform = "";
-      blanket.style.clipPath = "";
+    const linearAt = (scrollY) => {
+      const value = (scrollY - metrics.top - metrics.startPx) / metrics.stepPx;
+      return Math.min(steps, Math.max(0, value));
     };
+    const scrollFor = (linear) =>
+      Math.round(metrics.top + metrics.startPx + linear * metrics.stepPx);
 
     const apply = () => {
       const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
-      const past = scrollY - metrics.stickStart;
-      const hold = CURTAIN_HOLD * metrics.vh;
-      const p = clamp01((past - hold) / Math.max(1, metrics.peelPx - hold));
+      const linear = linearAt(scrollY);
+      if (linear <= 0 || linear >= steps) restCard = Math.round(linear);
+      const reel = easeReel(linear);
+      const x = Math.min(metrics.maxX, reel * metrics.pitch);
+      row.style.transform = `translate3d(${((rtl ? 1 : -1) * x).toFixed(1)}px, 0, 0)`;
+      syncActiveIndex(Math.min(1, reel / Math.max(1, PROJECT_COUNT - 1)));
 
-      if (past <= 0 || p >= 0.995) {
-        releaseSheet();
-        stage.classList.toggle("is-off", p >= 0.995);
-        stage.classList.remove("is-peeling");
-        return;
-      }
-
-      liftHoldRef.current = true;
-      section.classList.add("is-lift-hold");
-      section.style.setProperty("--work-hold", `${metrics.stageH}px`);
-      section.style.setProperty("--work-sheet-h", `${metrics.vh}px`);
-      stage.classList.add("is-peeling");
-      stage.classList.remove("is-off");
-
-      // Freeze the screen that was showing, then lift that slice. Content
-      // above the fold stays clipped instead of scrolling in.
-      const base = Math.max(0, metrics.stageH - metrics.vh);
-      const y = snapTransformPx(base + (p > 0 ? p * (metrics.vh + 28) : 0));
-      const next = `translate3d(0, ${-y}px, 0)`;
-      if (blanket.style.transform !== next) blanket.style.transform = next;
-
-      const hem = sheetHem(p);
-      if ((blanket.style.clipPath || "") !== hem) blanket.style.clipPath = hem;
+      const p = clamp01((scrollY - metrics.top - metrics.endPx) / metrics.liftPx);
+      stage.classList.toggle("is-off", p >= 0.995);
+      stage.classList.toggle("is-peeling", p > 0 && p < 0.995);
+      blanket.style.transform =
+        p > 0 ? `translate3d(0, ${-snapTransformPx(p * (metrics.vh + 28))}px, 0)` : "";
+      blanket.style.clipPath = p > 0 && p < 0.995 ? sheetHem(p) : "";
     };
 
     const schedule = () => {
@@ -522,36 +543,130 @@ export default function SelectedWork() {
       });
     };
 
-    const onResize = () => {
-      if (Math.abs(window.innerWidth - pageWidthRef.current) > 1) {
-        pageWidthRef.current = window.innerWidth;
+    const stopGlide = () => {
+      if (glide) window.cancelAnimationFrame(glide);
+      glide = 0;
+    };
+    const glideTo = (card) => {
+      stopGlide();
+      const from = window.scrollY;
+      restCard = Math.min(steps, Math.max(0, card));
+      const to = scrollFor(restCard);
+      const started = performance.now();
+      const tick = (now) => {
+        const t = clamp01((now - started) / 420);
+        window.scrollTo(0, from + (to - from) * (1 - (1 - t) ** 3));
+        glide = t < 1 ? window.requestAnimationFrame(tick) : 0;
+      };
+      glide = window.requestAnimationFrame(tick);
+    };
+
+    // Scrolling stopped between two cards: finish the move, in its direction.
+    const settle = () => {
+      if (touching || glide) return;
+      const linear = linearAt(window.scrollY);
+      if (linear <= 0 || linear >= steps) return;
+      const diff = linear - restCard;
+      const target =
+        Math.abs(diff) < 0.18 ? restCard : restCard + Math.sign(diff) * Math.ceil(Math.abs(diff) - 0.18);
+      if (Math.abs(target - linear) > 0.01) glideTo(target);
+    };
+    const onScroll = () => {
+      schedule();
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(settle, 160);
+    };
+    const onTouch = (event) => {
+      touching = event.touches.length > 0;
+      if (touching) stopGlide();
+      else onScroll();
+    };
+
+    const onStart = (event) => {
+      stopGlide();
+      drag = null;
+      if (event.touches.length !== 1) return;
+      const touch = event.touches[0];
+      drag = { x: touch.clientX, y: touch.clientY, dx: 0, at: event.timeStamp, axis: "", from: 0 };
+    };
+    const onMove = (event) => {
+      if (!drag || drag.axis === "y") return;
+      const touch = event.touches[0];
+      const dx = touch.clientX - drag.x;
+      const dy = touch.clientY - drag.y;
+      if (!drag.axis) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
+        drag.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+        drag.from = easeReel(linearAt(window.scrollY));
+        if (drag.axis === "y") return;
       }
+      if (event.cancelable) event.preventDefault();
+      drag.dx = rtl ? dx : -dx;
+      // Only while the screen is held: elsewhere the release brings it into place.
+      const past = window.scrollY - metrics.top;
+      if (past < 0 || past > metrics.endPx) return;
+      const position = Math.min(steps, Math.max(0, drag.from + drag.dx / metrics.pitch));
+      window.scrollTo(0, scrollFor(unEaseReel(position)));
+    };
+    const onEnd = (event) => {
+      const done = drag;
+      drag = null;
+      if (!done || done.axis !== "x") return;
+      const quick = event.timeStamp - done.at < 300 && Math.abs(done.dx) > 24;
+      const far = Math.abs(done.dx) > metrics.pitch * 0.22;
+      const base = Math.round(done.from);
+      const moved = Math.max(1, Math.round(Math.abs(done.dx) / metrics.pitch));
+      glideTo(quick || far ? base + Math.sign(done.dx) * moved : base);
+    };
+    // Keyboard: bring the focused card into view.
+    const onFocus = (event) => {
+      const card = event.target.closest?.(".selected-work__panel");
+      if (!card || !card.matches(":focus-visible")) return;
+      glideTo([...row.children].indexOf(card));
+    };
+
+    const refresh = () => {
       measure();
       apply();
     };
 
-    measure();
-    apply();
-
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", onResize);
-    const ro = new ResizeObserver(onResize);
-    ro.observe(blanket);
+    refresh();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("touchstart", onTouch, { passive: true });
+    window.addEventListener("touchend", onTouch, { passive: true });
+    window.addEventListener("touchcancel", onTouch, { passive: true });
+    window.addEventListener("resize", refresh);
+    blanket.addEventListener("touchstart", onStart, { passive: true });
+    blanket.addEventListener("touchmove", onMove, { passive: false });
+    blanket.addEventListener("touchend", onEnd);
+    blanket.addEventListener("touchcancel", onEnd);
+    row.addEventListener("focusin", onFocus);
+    // The body too: content above can move the section's top.
+    const ro = new ResizeObserver(refresh);
+    ro.observe(row);
+    ro.observe(document.body);
 
     return () => {
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", onResize);
+      window.clearTimeout(settleTimer);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("touchstart", onTouch);
+      window.removeEventListener("touchend", onTouch);
+      window.removeEventListener("touchcancel", onTouch);
+      window.removeEventListener("resize", refresh);
+      blanket.removeEventListener("touchstart", onStart);
+      blanket.removeEventListener("touchmove", onMove);
+      blanket.removeEventListener("touchend", onEnd);
+      blanket.removeEventListener("touchcancel", onEnd);
+      row.removeEventListener("focusin", onFocus);
       ro.disconnect();
+      stopGlide();
       if (raf) window.cancelAnimationFrame(raf);
-      liftHoldRef.current = false;
-      section.classList.remove("is-lift-hold");
-      section.style.removeProperty("--work-hold");
-      section.style.removeProperty("--work-sheet-h");
       stage.classList.remove("is-off", "is-peeling");
+      row.style.transform = "";
       blanket.style.transform = "";
       blanket.style.clipPath = "";
     };
-  }, [curtain]);
+  }, [curtain, dir]);
 
   const heading = `${t("work.headingLine1")} ${t("work.headingLine2")}`;
   const line1 = t("work.headingLine1");
@@ -572,12 +687,6 @@ export default function SelectedWork() {
   }, [headingInView, headingPlan.settleMs, reducedMotion]);
 
   const headingIsSettled = headingSettled || reducedMotion;
-
-  // React rewrites className when the heading settles, which would drop the
-  // hold class mid-lift and make the sheet jump: put it back before paint.
-  useLayoutEffect(() => {
-    if (liftHoldRef.current) sectionRef.current?.classList.add("is-lift-hold");
-  }, [headingIsSettled, dir, curtain]);
 
   const cards = (
     <>
@@ -643,7 +752,7 @@ export default function SelectedWork() {
 
             {/* Phone: the cards sit in their own row, swiped sideways from the reading side. */}
             {mobileLayout ? (
-              <div className="selected-work__row" dir={dir}>
+              <div ref={rowRef} className="selected-work__row" dir={dir}>
                 {cards}
               </div>
             ) : (

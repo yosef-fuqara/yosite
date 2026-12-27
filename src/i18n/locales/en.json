@@ -95,7 +95,7 @@
       },
       "three": {
         "title": "Tnua",
-        "description": "A Tel Aviv dance company site with a cinematic intro and motion on every scroll."
+        "description": "A site for a contemporary dance company from Tel Aviv: its works, the season and the people behind it."
       }
     }
   },
@@ -332,51 +332,51 @@
       "architecture-lines": {
         "title": "Architecture Lines",
         "tagline": "An architecture and structural engineering firm from Beersheba.",
-        "description": "A company website for a firm with 25+ years of practice and 500 projects. A huge headline over the homes the firm designed, smooth scroll transitions, a project gallery and four languages — Hebrew, Arabic, English and Russian — each in its own reading direction.",
+        "description": "A company website for a firm with 25+ years of practice and 500 projects. It introduces the firm, shows the homes and buildings it designed, and makes it easy to get in touch.",
         "highlights": [
-          "A full company website",
-          "Four languages, each in the right direction",
-          "Project gallery and scroll motion, with accessibility in mind"
+          "Company, services and contact pages",
+          "A gallery of the firm's projects",
+          "Four languages: Hebrew, Arabic, English and Russian"
         ]
       },
       "ondine": {
         "title": "Ondine",
         "tagline": "An online store for a fine-jewellery house.",
-        "description": "An editorial e-commerce site in ivory and gold. The hero image opens from an arch to full screen as you scroll, and the whole shopping flow really works — filters, quick view, ring sizes and a bag that remembers what you chose.",
+        "description": "An online store for gold jewellery. Shoppers browse the collections, pick a ring size and order, and get to know the workshop behind the pieces.",
         "highlights": [
-          "Arch-to-full-screen hero and a horizontal collection",
-          "Animated filters, sorting and quick view with ring sizes",
-          "A working shopping bag with a free-shipping progress bar"
+          "A product catalogue with filters and sorting",
+          "Product details with ring sizes",
+          "A shopping bag with free-shipping info"
         ]
       },
       "studio-okre": {
         "title": "Studio Okre",
         "tagline": "A portfolio for an architecture practice.",
-        "description": "Concrete, ochre and a strict, clean grid. You fly through the letters of the logo into the first building, browse a project index with live image previews and open full case studies.",
+        "description": "A portfolio site for an architecture and interior design studio. It presents the studio's projects, tells the story of each one and lets new clients get in touch.",
         "highlights": [
-          "A zoom-through-the-logo opening",
-          "Project index with a floating preview that follows the cursor",
-          "Case studies, a horizontal photo essay and an enquiry form"
+          "An index of the studio's projects",
+          "A full story page for every project",
+          "A studio page and an enquiry form"
         ]
       },
       "tnua": {
         "title": "Tnua",
         "tagline": "A Tel Aviv contemporary dance company.",
-        "description": "A cinematic intro wipes diagonally into a duotone video and glitches into the hero. Then a dark panel rises over the page: a pinned reel of signature works with clips, a dot-matrix word that assembles and scatters, polaroids that fly in over a quote, collaborations that change as you scroll and a drifting backstage wall.",
+        "description": "A site for a contemporary dance company. It presents the company, its works and the current season, along with its partners and life backstage.",
         "highlights": [
-          "Loader, diagonal wipe into video and an RGB glitch transition",
-          "Pinned horizontal repertoire with a timeline ruler and video pop-ups",
-          "Dot-matrix type, flying polaroids and a scroll-stepped partner slider"
+          "The company's repertoire, with video clips",
+          "About the company and the 2026 season",
+          "Partners and behind-the-scenes photos"
         ]
       },
       "open-lanes": {
         "title": "Open Lanes",
         "tagline": "An interactive annual report for a swimming foundation.",
-        "description": "A data story you scroll through: photo collages that scatter, a ring of photos orbiting the big question, text that fills in as you read, and full-screen numbers with charts that draw themselves — all in light, airy colours.",
+        "description": "An annual report for a foundation that teaches children to swim. Instead of a long document, it's a website that tells what was done over the year, shows the results in numbers and invites people to donate.",
         "highlights": [
-          "Scroll-driven collage, orbit and image-to-card transitions",
-          "Animated data: circle charts, before/after diagram and counters",
-          "Chapter rail, progress capsule, share and a donation flow"
+          "The year's story, told in chapters",
+          "Results and data in clear charts",
+          "Sharing and a donation page"
         ]
       }
     }

@@ -547,7 +547,7 @@ html[lang="ru"] .selected-work__heading {
 
   .work-services-run:has(.selected-work.is-curtain),
   .selected-work.is-curtain {
-    --work-peel: 1.45;
+    --work-peel: 4.33;
   }
 
   .selected-work.is-curtain {
@@ -560,47 +560,8 @@ html[lang="ru"] .selected-work__heading {
     pointer-events: none;
   }
 
-  .selected-work.is-curtain.is-lift-hold {
-    pointer-events: none;
-  }
-
-  /* The cards still showing on the lifting sheet stay tappable (e.g. "View all projects"). */
-  .selected-work.is-curtain.is-lift-hold .selected-work__panel--link,
-  .selected-work.is-curtain.is-lift-hold .selected-work__panel--all {
-    pointer-events: auto;
-  }
-
-  .selected-work.is-curtain.is-lift-hold::before {
-    content: "";
-    display: block;
-    height: var(--work-hold, 0px);
-  }
-
-  /* Viewport-sized window so the current projects rise as one sheet. */
-  .selected-work.is-curtain.is-lift-hold .selected-work__stage {
-    position: fixed;
-    top: 0;
-    left: 0;
-    display: block;
-    width: 100%;
-    height: var(--work-sheet-h, var(--work-screen));
-    overflow: hidden;
-    z-index: 40;
-    background-color: transparent;
-  }
-
-  .selected-work.is-curtain.is-lift-hold .selected-work__blanket {
-    flex: none;
-    height: auto;
-    align-self: flex-start;
-  }
-
   .selected-work.is-curtain .selected-work__blanket {
     background-color: var(--work-bg);
-  }
-
-  .selected-work.is-curtain.is-lift-hold .selected-work__blanket {
-    will-change: transform;
   }
 
   .selected-work.is-curtain .selected-work__stage.is-off {
@@ -927,7 +888,50 @@ html[lang="ar"] .selected-work__all-label {
     max-height: none;
   }
 
-  .selected-work.is-curtain.is-lift-hold .selected-work__row {
-    pointer-events: auto;
+  /* Animated phones: the screen is held by plain CSS sticky while the row is
+     moved by the page scroll or by a sideways swipe (SelectedWork.jsx), so
+     nobody scrolls past the projects without seeing them. */
+  .selected-work.is-curtain,
+  .selected-work.is-curtain .selected-work__row {
+    touch-action: pan-y;
+  }
+
+  .selected-work.is-curtain .selected-work__stage {
+    position: sticky;
+    top: 0;
+    height: var(--work-screen);
+  }
+
+  .selected-work.is-curtain .selected-work__blanket {
+    height: var(--work-screen);
+    overflow: clip;
+  }
+
+  .selected-work.is-curtain .selected-work__row {
+    overflow: visible;
+    scroll-snap-type: none;
+    will-change: transform;
+  }
+}
+
+/* Phone on its side: a small heading, cards sized by the height that is left. */
+@media (max-width: 767px) and (max-height: 480px) {
+  .selected-work.is-stacked .selected-work__track {
+    padding-bottom: 0.75rem;
+  }
+
+  .selected-work.is-stacked .selected-work__panel--intro {
+    padding-block: 0 0.8rem;
+  }
+
+  html .selected-work .selected-work__heading {
+    font-size: 1.7rem;
+  }
+
+  .selected-work.is-stacked .selected-work__row .selected-work__panel {
+    --card-w: calc((var(--work-screen) - 14.5rem) * 1.6);
+    flex-basis: var(--card-w);
+    width: var(--card-w);
+    min-width: var(--card-w);
   }
 }

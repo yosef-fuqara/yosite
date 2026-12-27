@@ -229,8 +229,12 @@ function sizeFlower(img, viewport) {
   img.style.opacity = "1";
   img.style.visibility = "visible";
 
-  const headline = viewport?.querySelector(".services-headline");
-  const pad = headline ? parseFloat(getComputedStyle(headline).paddingBottom) || 0 : 0;
+  // Computer / tablet: the sentence sits mid-screen, so the branch starts right
+  // under it instead of leaving half a black screen in between.
+  const visual = viewport?.querySelector(".services-headline__visual");
+  const pad = window.innerWidth > 767 && visual
+    ? Math.max(0, vh - (visual.offsetTop + visual.offsetHeight) - vh * 0.05)
+    : 0;
   if (img.parentElement) {
     img.parentElement.style.marginTop = pad ? `${-Math.round(pad)}px` : "0px";
     img.parentElement.style.setProperty("--magnolia-w", `${Math.round(dw)}px`);

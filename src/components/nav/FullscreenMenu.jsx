@@ -72,8 +72,26 @@ function getMenuLayout(slot, list) {
   }
 
   const available = maxRight - start;
-  if (available >= required && available >= MIN_ROW_EXTENT) return "row";
-  return "drawer";
+  const fits = available >= required && available >= MIN_ROW_EXTENT ? "row" : "drawer";
+  return steadyLayout(fits);
+}
+
+/**
+ * The links measure slightly differently in each layout, so on a borderline
+ * width the answer can flip forever (and crash React). After a few flips at
+ * the same width, stay with the drawer, which always fits.
+ */
+const flips = { width: 0, last: "", count: 0 };
+function steadyLayout(next) {
+  if (flips.width !== window.innerWidth) {
+    flips.width = window.innerWidth;
+    flips.last = next;
+    flips.count = 0;
+  } else if (flips.last !== next) {
+    flips.last = next;
+    flips.count += 1;
+  }
+  return flips.count > 5 ? "drawer" : next;
 }
 
 function navItems(t, lang) {
