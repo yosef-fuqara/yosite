@@ -104,6 +104,10 @@ function buildField(vw, vh) {
     const j = Math.floor(rand() * (i + 1));
     [order[i], order[j]] = [order[j], order[i]];
   }
+  // Two columns simply alternate, which only closes the loop with an even number
+  // of cards. With an odd count, go round twice; otherwise the last card lands on
+  // the first one. The copies are a full round apart, so never on screen together.
+  if (cols === 2 && order.length % 2 === 1) order.push(...order);
 
   const cards = order.map((index) => {
     const project = ALL_PROJECTS[index];
@@ -194,30 +198,33 @@ function useRain(rootRef, fieldRef, field, controlRef, skipIntro = false) {
 
     const state = { pos: 0, target: 0, fling: 0, hover: 1 };
     const cards = [];
+    // One drop per column: its cards fall together and keep their spacing, so none
+    // can pass over another on the way in.
+    const intros = new Map();
     field.cards.forEach((card) => {
       const el = nodes.get(card.key);
       if (!el) return;
       const start = wrap(card.p0, field.loop, field.extra);
       const visible = start > -card.h && start < field.vh;
-      const intro = {
-        // Only cards that start on screen drop in; the rest arrive with the flow.
-        off: playIntro && visible ? -(start + card.h + 40 + Math.random() * field.vh * 0.45) : 0,
-      };
-      cards.push({ el, card, intro, visible });
+      if (!intros.has(card.col)) intros.set(card.col, { off: 0 });
+      const intro = intros.get(card.col);
+      if (playIntro && visible) {
+        // Far enough up that the column's lowest card starts above the screen.
+        intro.off = Math.min(intro.off, -(start + card.h + 40 + Math.random() * field.vh * 0.45));
+      }
+      cards.push({ el, card, intro });
     });
 
     const ctx = gsap.context(() => {
-      if (!playIntro) return;
-      cards
-        .filter((c) => c.visible)
-        .forEach(({ intro }) => {
-          gsap.to(intro, {
-            off: 0,
-            duration: 1.1 + Math.random() * 0.6,
-            delay: 0.5 + Math.random() * 0.9,
-            ease: "expo.out",
-          });
+      intros.forEach((intro) => {
+        if (!intro.off) return;
+        gsap.to(intro, {
+          off: 0,
+          duration: 1.1 + Math.random() * 0.6,
+          delay: 0.5 + Math.random() * 0.9,
+          ease: "expo.out",
         });
+      });
     }, root);
 
     const render = () => {

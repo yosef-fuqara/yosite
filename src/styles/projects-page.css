@@ -768,7 +768,7 @@ html[lang="ar"] .pp-panel__title {
   align-items: baseline;
   justify-content: center;
   margin: 0;
-  font-size: clamp(3.4rem, 11vw, 11.5rem);
+  font-size: clamp(2.55rem, 8.25vw, 8.625rem);
   font-weight: 700;
   line-height: 0.9;
   letter-spacing: -0.065em;
@@ -953,7 +953,7 @@ html[lang="ar"] .pr-title {
   }
 
   .pr-title {
-    font-size: clamp(3rem, 15vw, 4.6rem);
+    font-size: clamp(2.25rem, 11.25vw, 3.45rem);
   }
 
   .pr-intro {
